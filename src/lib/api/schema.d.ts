@@ -2218,6 +2218,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/material-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search Material Codes
+         * @description The organization's material and service codes: search by code (or its beginning), text, item or group.
+         */
+        get: operations["search_material_codes_api_v1_material_codes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/material-codes/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Material Code Summary
+         * @description How many codes there are per discipline and SAP material group (for the filters).
+         */
+        get: operations["material_code_summary_api_v1_material_codes_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/material-codes/{code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Material Code */
+        get: operations["get_material_code_api_v1_material_codes__code__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/equipment/{equipment_id}/material-codes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Equipment Material Codes
+         * @description SAP codes for an equipment line: those of its SPE material group (else of its category), best fit first,
+         *     each with why it fits (capacity, pressure or power within the code's range; same material).
+         */
+        get: operations["equipment_material_codes_api_v1_equipment__equipment_id__material_codes_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/assistant/chat": {
         parameters: {
             query?: never;
@@ -2854,7 +2932,7 @@ export interface components {
              * Key
              * @enum {string}
              */
-            key: "understand" | "search_kb" | "load_records" | "history" | "documents" | "answer" | "check" | "rank";
+            key: "understand" | "search_kb" | "load_records" | "history" | "documents" | "codes" | "answer" | "check" | "rank";
             /** Label */
             label: string;
             /** Detail */
@@ -3540,6 +3618,8 @@ export interface components {
             history_matches?: components["schemas"]["HistoryMatch"][];
             /** Document Matches */
             document_matches?: components["schemas"]["DocumentMatch"][];
+            /** Material Codes */
+            material_codes?: components["schemas"]["CodeMatch"][];
         };
         /** CitedVendor */
         CitedVendor: {
@@ -3558,6 +3638,44 @@ export interface components {
             avl_status: string | null;
             /** Sources */
             sources?: string[];
+        };
+        /**
+         * CodeMatch
+         * @description One of the organization's SAP material / service codes that matches the question, cited as [M1], [M2]...
+         */
+        CodeMatch: {
+            /** Ref */
+            ref: string;
+            /** Code */
+            code: string;
+            /** Kind */
+            kind: string;
+            /** Short Text */
+            short_text: string;
+            /** Discipline */
+            discipline: string;
+            /** Material Group */
+            material_group: string;
+            /** Material Group Name */
+            material_group_name: string;
+            /** Uom */
+            uom: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Specification
+             * @default
+             */
+            specification: string;
+            /** Category Name */
+            category_name?: string | null;
+            /** Attributes */
+            attributes?: {
+                [key: string]: string;
+            };
         };
         /** ContactRead */
         ContactRead: {
@@ -4245,6 +4363,67 @@ export interface components {
              * @default
              */
             description: string;
+        };
+        /** EquipmentMaterialCode */
+        EquipmentMaterialCode: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Code */
+            code: string;
+            /** Short Text */
+            short_text: string;
+            /** Description */
+            description: string;
+            /** Discipline */
+            discipline: string;
+            /** Item */
+            item: string;
+            /** Material Group */
+            material_group: string;
+            /** Material Group Name */
+            material_group_name: string;
+            /** Sap Type */
+            sap_type: string;
+            /** Uom */
+            uom: string;
+            /** Category Code */
+            category_code: string | null;
+            /** Category Name */
+            category_name: string | null;
+            /** Attributes */
+            attributes: {
+                [key: string]: unknown;
+            };
+            /** Source File */
+            source_file: string;
+            /** Source Row */
+            source_row: number | null;
+            /** Score */
+            score: number;
+            /** Reasons */
+            reasons: string[];
+        };
+        /**
+         * EquipmentMaterialCodes
+         * @description SAP codes for one equipment line: those of its SPE material group (else of its equipment category), best
+         *     fit first.
+         */
+        EquipmentMaterialCodes: {
+            /** Basis */
+            basis: string;
+            /** Material Group */
+            material_group: string | null;
+            /** Material Group Name */
+            material_group_name: string | null;
+            /** Total */
+            total: number;
+            /** Items */
+            items: components["schemas"]["EquipmentMaterialCode"][];
         };
         /** EquipmentPage */
         EquipmentPage: {
@@ -4943,6 +5122,71 @@ export interface components {
             code?: string | null;
             /** Sources */
             sources?: components["schemas"]["SourceRef"][];
+        };
+        /** MaterialCodePage */
+        MaterialCodePage: {
+            /** Items */
+            items: components["schemas"]["MaterialCodeRead"][];
+            /** Total */
+            total: number;
+        };
+        /** MaterialCodeRead */
+        MaterialCodeRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Code */
+            code: string;
+            /** Short Text */
+            short_text: string;
+            /** Description */
+            description: string;
+            /** Discipline */
+            discipline: string;
+            /** Item */
+            item: string;
+            /** Material Group */
+            material_group: string;
+            /** Material Group Name */
+            material_group_name: string;
+            /** Sap Type */
+            sap_type: string;
+            /** Uom */
+            uom: string;
+            /** Category Code */
+            category_code: string | null;
+            /** Category Name */
+            category_name: string | null;
+            /** Attributes */
+            attributes: {
+                [key: string]: unknown;
+            };
+            /** Source File */
+            source_file: string;
+            /** Source Row */
+            source_row: number | null;
+        };
+        /** MaterialGroupCount */
+        MaterialGroupCount: {
+            /** Discipline */
+            discipline: string;
+            /** Material Group */
+            material_group: string;
+            /** Material Group Name */
+            material_group_name: string;
+            /** Count */
+            count: number;
+        };
+        /** MaterialSummary */
+        MaterialSummary: {
+            /** Total */
+            total: number;
+            /** Groups */
+            groups: components["schemas"]["MaterialGroupCount"][];
         };
         /** MelDecision */
         MelDecision: {
@@ -6884,6 +7128,13 @@ export interface components {
             our_equipment: number;
             /** Flags */
             flags: string[];
+            /**
+             * Meets Requirements
+             * @default true
+             */
+            meets_requirements: boolean;
+            /** Missing */
+            missing?: string[];
         };
         /** SimilarMatch */
         SimilarMatch: {
@@ -7688,6 +7939,8 @@ export interface components {
             website?: string | null;
             /** Country */
             country?: string | null;
+            /** Vendor Type */
+            vendor_type?: string | null;
             /**
              * Supplies
              * @default
@@ -13023,6 +13276,152 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CategoryNode"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    search_material_codes_api_v1_material_codes_get: {
+        parameters: {
+            query?: {
+                q?: string;
+                discipline?: string | null;
+                /** @description SAP material group code, e.g. BS&W */
+                group?: string | null;
+                kind?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-api-key"?: string | null;
+                "x-act-as-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialCodePage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    material_code_summary_api_v1_material_codes_summary_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-api-key"?: string | null;
+                "x-act-as-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_material_code_api_v1_material_codes__code__get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-api-key"?: string | null;
+                "x-act-as-tenant"?: string | null;
+            };
+            path: {
+                code: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialCodeRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    equipment_material_codes_api_v1_equipment__equipment_id__material_codes_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-api-key"?: string | null;
+                "x-act-as-tenant"?: string | null;
+            };
+            path: {
+                equipment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EquipmentMaterialCodes"];
                 };
             };
             /** @description Validation Error */

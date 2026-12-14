@@ -20,10 +20,10 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\
 
 function csv(rows: WebVendor[]): string {
   const cell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const head = ["Supplier", "Country", "Supplies", "Match", "Website", "Source page", "In knowledge base"];
+  const head = ["Supplier", "Type", "Country", "Supplies", "Match", "Website", "Source page", "In knowledge base"];
   return [
     head.map(cell).join(","),
-    ...rows.map((w) => [w.name, countryName(w.country), w.supplies, FIT[w.fit].label, w.website ?? "", w.source.url, w.known_vendor_name ?? ""].map(cell).join(",")),
+    ...rows.map((w) => [w.name, w.vendor_type ?? "", countryName(w.country), w.supplies, FIT[w.fit].label, w.website ?? "", w.source.url, w.known_vendor_name ?? ""].map(cell).join(",")),
   ].join("\n");
 }
 
@@ -79,6 +79,7 @@ export function WebVendorsPanel({ vendors }: { vendors: WebVendor[] }) {
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="font-medium">{w.name}</span>
                     <Chip>Web</Chip>
+                    {w.vendor_type && <Chip>{w.vendor_type}</Chip>}
                   </div>
                   <div className="text-xs text-muted-foreground">
                     {[w.country ? countryName(w.country) : null].filter(Boolean).join(" · ")}

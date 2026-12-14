@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { EditEquipmentDialog } from "@/components/equipment/edit-equipment-dialog";
 import { NotesPanel, ProcurementPanel } from "@/components/equipment/equipment-history-panels";
+import { SapCodesPanel } from "@/components/equipment/sap-codes-panel";
 import { projectLabel, useAttributeDefs } from "@/components/equipment/shared";
 import { NoAccess, PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
@@ -245,6 +246,9 @@ export default function EquipmentProfilePage() {
             )}
           </CardContent>
         </Card>
+        <div className="lg:col-span-2">
+          <SapCodesPanel equipmentId={e.id} />
+        </div>
         <div className="lg:col-span-2">
           <ProcurementPanel equipmentId={e.id} />
         </div>

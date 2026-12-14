@@ -19,7 +19,7 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api/client";
-import type { ChatAction, ChatMessage, ChatResponse, CitedVendor, Conversation, ConversationDetail, DiscoveryAccepted, DocumentMatch, WebSource, HistoryMatch } from "@/lib/api/types";
+import type { ChatAction, ChatMessage, ChatResponse, CitedVendor, Conversation, ConversationDetail, DiscoveryAccepted, DocumentMatch, WebSource, HistoryMatch, CodeMatch } from "@/lib/api/types";
 import { P, useCan } from "@/lib/auth/permissions";
 import { errorMessage } from "@/lib/validation";
 import { countryName } from "@/lib/vendors";
@@ -53,21 +53,36 @@ function AnswerText({
   web,
   history = [],
   documents = [],
+  codes = [],
 }: {
   text: string;
   vendors: CitedVendor[];
   web: WebSource[];
   history?: HistoryMatch[];
   documents?: DocumentMatch[];
+  codes?: CodeMatch[];
 }) {
   const byRef = Object.fromEntries(vendors.map((v) => [v.ref, v]));
   const pages = Object.fromEntries(web.map((w) => [w.ref, w]));
   const lines = Object.fromEntries(history.map((h) => [h.ref, h]));
   const docs = Object.fromEntries(documents.map((d) => [d.ref, d]));
+  const sap = Object.fromEntries(codes.map((c) => [c.ref, c]));
   const inline = (line: string) =>
-    line.split(/(\[[VWHD]\d{1,2}\])/g).map((part, i) => {
-      const ref = /^\[([VWHD]\d{1,2})\]$/.exec(part)?.[1];
+    line.split(/(\[[VWHDM]\d{1,2}\])/g).map((part, i) => {
+      const ref = /^\[([VWHDM]\d{1,2})\]$/.exec(part)?.[1];
       if (!ref) return <Fragment key={i}>{part}</Fragment>;
+      const code = sap[ref];
+      if (code)
+        return (
+          <Link
+            key={i}
+            href={`/material-codes?q=${encodeURIComponent(code.code)}`}
+            title={`${code.code} · ${code.short_text}`}
+            className="mx-0.5 rounded bg-violet-500/15 px-1 text-xs font-medium text-violet-800 hover:underline dark:text-violet-300"
+          >
+            {ref}
+          </Link>
+        );
       const doc = docs[ref];
       if (doc)
         return (
@@ -269,7 +284,7 @@ function Reply({
   return (
     <div className="grid gap-3">
       <Steps reply={reply} />
-      <AnswerText text={reply.answer} vendors={reply.vendors} web={reply.web_sources ?? []} history={reply.history_matches ?? []} documents={reply.document_matches ?? []} />
+      <AnswerText text={reply.answer} vendors={reply.vendors} web={reply.web_sources ?? []} history={reply.history_matches ?? []} documents={reply.document_matches ?? []} codes={reply.material_codes ?? []} />
       <Actions actions={reply.actions ?? []} />
       {reply.vendors.length > 0 && (
         <div className="grid gap-1.5 rounded-md border p-3 text-sm">
@@ -329,6 +344,23 @@ function Reply({
                 {[h.category_name, h.vendor_name, h.project_year ? `${h.project_name} (${h.project_year})` : h.project_name].filter(Boolean).join(" · ")}
               </span>
               <VerificationBadge value={h.verification} />
+            </div>
+          ))}
+        </div>
+      )}
+      {(reply.material_codes ?? []).length > 0 && (
+        <div className="grid gap-1.5 rounded-md border border-violet-500/30 p-3 text-sm">
+          <span className="text-xs font-medium text-muted-foreground">From your SAP codes (your organization&apos;s material master)</span>
+          {(reply.material_codes ?? []).map((c) => (
+            <div key={c.ref} className="flex min-w-0 flex-wrap items-center gap-2">
+              <span className="shrink-0 rounded bg-violet-500/15 px-1 text-xs font-medium text-violet-800 dark:text-violet-300">{c.ref}</span>
+              <Link href={`/material-codes?q=${encodeURIComponent(c.code)}`} className="font-mono text-xs font-medium hover:underline">
+                {c.code}
+              </Link>
+              <span className="min-w-0">{c.short_text}</span>
+              <span className="text-xs text-muted-foreground">
+                {[c.material_group_name || c.material_group, c.kind === "service" ? "service" : c.discipline, c.uom].filter(Boolean).join(" · ")}
+              </span>
             </div>
           ))}
         </div>

@@ -14749,6 +14749,452 @@
         }
       }
     },
+    "/api/v1/material-codes": {
+      "get": {
+        "tags": [
+          "material codes"
+        ],
+        "summary": "Search Material Codes",
+        "description": "The organization's material and service codes: search by code (or its beginning), text, item or group.",
+        "operationId": "search_material_codes_api_v1_material_codes_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "discipline",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Discipline"
+            }
+          },
+          {
+            "name": "group",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "SAP material group code, e.g. BS&W",
+              "title": "Group"
+            },
+            "description": "SAP material group code, e.g. BS&W"
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(material|service)$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "x-act-as-tenant",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Act-As-Tenant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialCodePage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/material-codes/summary": {
+      "get": {
+        "tags": [
+          "material codes"
+        ],
+        "summary": "Material Code Summary",
+        "description": "How many codes there are per discipline and SAP material group (for the filters).",
+        "operationId": "material_code_summary_api_v1_material_codes_summary_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "x-act-as-tenant",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Act-As-Tenant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialSummary"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/material-codes/{code}": {
+      "get": {
+        "tags": [
+          "material codes"
+        ],
+        "summary": "Get Material Code",
+        "operationId": "get_material_code_api_v1_material_codes__code__get",
+        "parameters": [
+          {
+            "name": "code",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Code"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "x-act-as-tenant",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Act-As-Tenant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MaterialCodeRead"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/equipment/{equipment_id}/material-codes": {
+      "get": {
+        "tags": [
+          "material codes"
+        ],
+        "summary": "Equipment Material Codes",
+        "description": "SAP codes for an equipment line: those of its SPE material group (else of its category), best fit first,\neach with why it fits (capacity, pressure or power within the code's range; same material).",
+        "operationId": "equipment_material_codes_api_v1_equipment__equipment_id__material_codes_get",
+        "parameters": [
+          {
+            "name": "equipment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Equipment Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 50,
+              "minimum": 1,
+              "default": 8,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "x-act-as-tenant",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Act-As-Tenant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EquipmentMaterialCodes"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/assistant/chat": {
       "post": {
         "tags": [
@@ -18758,6 +19204,7 @@
               "load_records",
               "history",
               "documents",
+              "codes",
               "answer",
               "check",
               "rank"
@@ -20751,6 +21198,13 @@
             },
             "type": "array",
             "title": "Document Matches"
+          },
+          "material_codes": {
+            "items": {
+              "$ref": "#/components/schemas/CodeMatch"
+            },
+            "type": "array",
+            "title": "Material Codes"
           }
         },
         "type": "object",
@@ -20816,6 +21270,83 @@
           "avl_status"
         ],
         "title": "CitedVendor"
+      },
+      "CodeMatch": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "title": "Ref"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "short_text": {
+            "type": "string",
+            "title": "Short Text"
+          },
+          "discipline": {
+            "type": "string",
+            "title": "Discipline"
+          },
+          "material_group": {
+            "type": "string",
+            "title": "Material Group"
+          },
+          "material_group_name": {
+            "type": "string",
+            "title": "Material Group Name"
+          },
+          "uom": {
+            "type": "string",
+            "title": "Uom"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "default": ""
+          },
+          "specification": {
+            "type": "string",
+            "title": "Specification",
+            "default": ""
+          },
+          "category_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Name"
+          },
+          "attributes": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Attributes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ref",
+          "code",
+          "kind",
+          "short_text",
+          "discipline",
+          "material_group",
+          "material_group_name",
+          "uom"
+        ],
+        "title": "CodeMatch",
+        "description": "One of the organization's SAP material / service codes that matches the question, cited as [M1], [M2]..."
       },
       "ContactRead": {
         "properties": {
@@ -22632,6 +23163,181 @@
           "standards"
         ],
         "title": "EquipmentCategoryRead"
+      },
+      "EquipmentMaterialCode": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "short_text": {
+            "type": "string",
+            "title": "Short Text"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "discipline": {
+            "type": "string",
+            "title": "Discipline"
+          },
+          "item": {
+            "type": "string",
+            "title": "Item"
+          },
+          "material_group": {
+            "type": "string",
+            "title": "Material Group"
+          },
+          "material_group_name": {
+            "type": "string",
+            "title": "Material Group Name"
+          },
+          "sap_type": {
+            "type": "string",
+            "title": "Sap Type"
+          },
+          "uom": {
+            "type": "string",
+            "title": "Uom"
+          },
+          "category_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Code"
+          },
+          "category_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Name"
+          },
+          "attributes": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Attributes"
+          },
+          "source_file": {
+            "type": "string",
+            "title": "Source File"
+          },
+          "source_row": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Row"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Reasons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "code",
+          "short_text",
+          "description",
+          "discipline",
+          "item",
+          "material_group",
+          "material_group_name",
+          "sap_type",
+          "uom",
+          "category_code",
+          "category_name",
+          "attributes",
+          "source_file",
+          "source_row",
+          "score",
+          "reasons"
+        ],
+        "title": "EquipmentMaterialCode"
+      },
+      "EquipmentMaterialCodes": {
+        "properties": {
+          "basis": {
+            "type": "string",
+            "title": "Basis"
+          },
+          "material_group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material Group"
+          },
+          "material_group_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Material Group Name"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EquipmentMaterialCode"
+            },
+            "type": "array",
+            "title": "Items"
+          }
+        },
+        "type": "object",
+        "required": [
+          "basis",
+          "material_group",
+          "material_group_name",
+          "total",
+          "items"
+        ],
+        "title": "EquipmentMaterialCodes",
+        "description": "SAP codes for one equipment line: those of its SPE material group (else of its equipment category), best\nfit first."
       },
       "EquipmentPage": {
         "properties": {
@@ -24740,6 +25446,187 @@
         ],
         "title": "MatchReason",
         "description": "One reason a vendor matched, with the knowledge-base fact and where it came from."
+      },
+      "MaterialCodePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/MaterialCodeRead"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "MaterialCodePage"
+      },
+      "MaterialCodeRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "short_text": {
+            "type": "string",
+            "title": "Short Text"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "discipline": {
+            "type": "string",
+            "title": "Discipline"
+          },
+          "item": {
+            "type": "string",
+            "title": "Item"
+          },
+          "material_group": {
+            "type": "string",
+            "title": "Material Group"
+          },
+          "material_group_name": {
+            "type": "string",
+            "title": "Material Group Name"
+          },
+          "sap_type": {
+            "type": "string",
+            "title": "Sap Type"
+          },
+          "uom": {
+            "type": "string",
+            "title": "Uom"
+          },
+          "category_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Code"
+          },
+          "category_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Name"
+          },
+          "attributes": {
+            "additionalProperties": true,
+            "type": "object",
+            "title": "Attributes"
+          },
+          "source_file": {
+            "type": "string",
+            "title": "Source File"
+          },
+          "source_row": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Row"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "code",
+          "short_text",
+          "description",
+          "discipline",
+          "item",
+          "material_group",
+          "material_group_name",
+          "sap_type",
+          "uom",
+          "category_code",
+          "category_name",
+          "attributes",
+          "source_file",
+          "source_row"
+        ],
+        "title": "MaterialCodeRead"
+      },
+      "MaterialGroupCount": {
+        "properties": {
+          "discipline": {
+            "type": "string",
+            "title": "Discipline"
+          },
+          "material_group": {
+            "type": "string",
+            "title": "Material Group"
+          },
+          "material_group_name": {
+            "type": "string",
+            "title": "Material Group Name"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "discipline",
+          "material_group",
+          "material_group_name",
+          "count"
+        ],
+        "title": "MaterialGroupCount"
+      },
+      "MaterialSummary": {
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/MaterialGroupCount"
+            },
+            "type": "array",
+            "title": "Groups"
+          }
+        },
+        "type": "object",
+        "required": [
+          "total",
+          "groups"
+        ],
+        "title": "MaterialSummary"
       },
       "MelDecision": {
         "properties": {
@@ -30617,6 +31504,18 @@
             },
             "type": "array",
             "title": "Flags"
+          },
+          "meets_requirements": {
+            "type": "boolean",
+            "title": "Meets Requirements",
+            "default": true
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing"
           }
         },
         "type": "object",
@@ -32896,6 +33795,17 @@
               }
             ],
             "title": "Country"
+          },
+          "vendor_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor Type"
           },
           "supplies": {
             "type": "string",

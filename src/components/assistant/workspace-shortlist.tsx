@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Download, FileText, FolderPlus, RotateCcw } from "lucide-react";
+import { ChevronRight, Download, FileText, FolderPlus, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -18,6 +18,7 @@ import { errorMessage } from "@/lib/validation";
 import { countryName } from "@/lib/vendors";
 
 import { VendorRfqButton } from "./vendor-rfq";
+import { CodesPanel } from "./workspace-codes";
 import { WebVendorsPanel } from "./workspace-web-vendors";
 import { activeDims, Bar, Chip, DEFAULT_WEIGHTS, Panel, type Ranked, requirementChips, type Weights } from "./workspace-shared";
 
@@ -119,6 +120,7 @@ export function ShortlistTab({
   const canRfq = useCan(P.RFQ_MANAGE);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [projectOpen, setProjectOpen] = useState(false);
+  const [showPartial, setShowPartial] = useState(false);
   const dims = activeDims(reply.shortlist ?? []);
   const chips = requirementChips(reply.requirement);
   const chosen = ranked.filter((r) => picked.has(r.vendor_id));
@@ -140,12 +142,16 @@ export function ShortlistTab({
     onError: (e) => toast.error(errorMessage(e)),
   });
 
+  const full = ranked.filter((r) => r.meets_requirements !== false);
+  const partial = ranked.filter((r) => r.meets_requirements === false);
+  const missingSummary = [...new Set(partial.flatMap((r) => r.missing ?? []))].slice(0, 3).join(", ") || "some requirements";
   const flagged = ranked.filter((r) => r.flags.length).length;
   const references = ranked.reduce((n, r) => n + r.references, 0);
   const approved = ranked.filter((r) => r.avl_status === "approved").length;
 
   return (
     <div className="grid gap-4">
+      <CodesPanel codes={reply.material_codes ?? []} />
       <Panel title="Requirement understood">
         {chips.length ? (
           <div className="flex flex-wrap gap-2">
@@ -193,6 +199,8 @@ export function ShortlistTab({
           <dl className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 text-sm">
             <dt className="text-muted-foreground">Vendors considered</dt>
             <dd className="text-right font-medium">{ranked.length}</dd>
+            <dt className="text-muted-foreground">Meet every requirement on record</dt>
+            <dd className="text-right font-medium">{full.length}</dd>
             <dt className="text-muted-foreground">With gaps to check</dt>
             <dd className="text-right font-medium">{flagged}</dd>
             <dt className="text-muted-foreground">Project references on record</dt>
@@ -231,6 +239,11 @@ export function ShortlistTab({
           </>
         }
       >
+        {!full.length && partial.length > 0 && (
+          <p className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-sm">
+            No vendor&apos;s record shows everything you asked for ({missingSummary}). The closest matches are below; the gap may be missing data, so check before ruling them out.
+          </p>
+        )}
         <div className="overflow-x-auto rounded-lg border">
           <table className="w-full min-w-[46rem] text-sm">
             <thead className="bg-muted/60 text-left text-xs text-muted-foreground">
@@ -249,7 +262,7 @@ export function ShortlistTab({
               </tr>
             </thead>
             <tbody>
-              {ranked.map((r) => (
+              {(full.length ? full : partial).map((r) => (
                 <tr key={r.vendor_id} className={`cursor-pointer border-t hover:bg-muted/40 ${r.rank === 1 ? "bg-primary/5" : ""}`} onClick={() => onOpenVendor(r.vendor_id)}>
                   <td className="p-2" onClick={(e) => e.stopPropagation()}>
                     <Checkbox
@@ -313,6 +326,108 @@ export function ShortlistTab({
             </tbody>
           </table>
         </div>
+        {full.length > 0 && partial.length > 0 && (
+          <div className="grid gap-2">
+            <button
+              type="button"
+              className="flex items-center gap-1.5 justify-self-start text-sm font-medium hover:underline"
+              aria-expanded={showPartial}
+              onClick={() => setShowPartial((o) => !o)}
+            >
+              <ChevronRight className={`size-4 transition-transform ${showPartial ? "rotate-90" : ""}`} />
+              Partial matches ({partial.length}): not everything you asked for is on record
+            </button>
+            {showPartial && (
+              <>
+                <p className="text-xs text-muted-foreground">
+                  These vendors match part of the request. The flags say what isn&apos;t on record ({missingSummary}); it may be missing data rather than a real gap.
+                </p>
+                <div className="overflow-x-auto rounded-lg border">
+                  <table className="w-full min-w-[46rem] text-sm">
+                    <thead className="bg-muted/60 text-left text-xs text-muted-foreground">
+                      <tr>
+                        <th className="w-8 p-2" />
+                        <th className="w-8 p-2">#</th>
+                        <th className="p-2">Vendor</th>
+                        <th className="w-32 p-2">Score</th>
+                        <th className="p-2">Equipment</th>
+                        <th className="p-2">Standards</th>
+                        <th className="p-2">References</th>
+                        {showOurs && <th className="p-2">Our projects</th>}
+                        <th className="p-2">AVL</th>
+                        <th className="p-2">Flags</th>
+                        {canRfq && <th className="w-16 p-2 text-right">Action</th>}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {partial.map((r) => (
+                        <tr key={r.vendor_id} className={`cursor-pointer border-t hover:bg-muted/40 ${r.rank === 1 ? "bg-primary/5" : ""}`} onClick={() => onOpenVendor(r.vendor_id)}>
+                          <td className="p-2" onClick={(e) => e.stopPropagation()}>
+                            <Checkbox
+                              aria-label={`Select ${r.name}`}
+                              checked={picked.has(r.vendor_id)}
+                              onCheckedChange={(c) =>
+                                setPicked((prev) => {
+                                  const next = new Set(prev);
+                                  if (c) next.add(r.vendor_id);
+                                  else next.delete(r.vendor_id);
+                                  return next;
+                                })
+                              }
+                            />
+                          </td>
+                          <td className="p-2">
+                            <span className={`grid size-6 place-items-center rounded-full text-xs font-semibold ${r.rank === 1 ? "bg-primary text-primary-foreground" : "bg-muted"}`}>{r.rank}</span>
+                          </td>
+                          <td className="p-2">
+                            <div className="font-medium">{r.name}</div>
+                            <div className="text-xs text-muted-foreground">{[countryName(r.country), r.city].filter((x) => x && x !== "—").join(" · ")}</div>
+                          </td>
+                          <td className="p-2">
+                            <div className="text-sm">
+                              <span className="font-semibold">{r.score.toFixed(1)}</span>
+                              <span className="text-xs text-muted-foreground">/10</span>
+                            </div>
+                            <Bar value={r.score / 10} className="mt-1" />
+                          </td>
+                          <td className="p-2 tabular-nums">{r.scores.equipment === null || r.scores.equipment === undefined ? "—" : `${Math.round(r.scores.equipment * 100)}%`}</td>
+                          <td className="p-2 tabular-nums">{r.scores.standards === null || r.scores.standards === undefined ? "—" : `${Math.round(r.scores.standards * 100)}%`}</td>
+                          <td className="p-2 tabular-nums">
+                            {r.references}
+                            {r.fpso_references > 0 && <span className="text-xs text-muted-foreground"> ({r.fpso_references} FPSO)</span>}
+                          </td>
+                          {showOurs && (
+                            <td className="p-2 tabular-nums">
+                              {r.our_projects ? (
+                                <Link href={`/vendors/${r.vendor_id}`} className="hover:underline" onClick={(e) => e.stopPropagation()} title="Your organization's own records">
+                                  {r.our_projects} <span className="text-xs text-muted-foreground">({r.our_equipment} lines)</span>
+                                </Link>
+                              ) : (
+                                <span className="text-muted-foreground">0</span>
+                              )}
+                            </td>
+                          )}
+                          <td className="p-2">{r.avl_status ? <StatusBadge status={r.avl_status} /> : <span className="text-xs text-muted-foreground">—</span>}</td>
+                          <td className="p-2">
+                            <div className="flex flex-wrap gap-1">
+                              {r.flags.length ? r.flags.slice(0, 2).map((f) => <Chip key={f} tone="warn">{f}</Chip>) : <Chip tone="ok">None</Chip>}
+                              {r.flags.length > 2 && <Chip>+{r.flags.length - 2}</Chip>}
+                            </div>
+                          </td>
+                          {canRfq && (
+                            <td className="p-2 text-right">
+                              <VendorRfqButton vendor={r} question={question} requirement={reply.requirement} />
+                            </td>
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            )}
+          </div>
+        )}
         <p className="text-xs text-muted-foreground">
           Click a vendor for its scorecard. Scores use only verified facts in the knowledge base
           {(reply.web_vendors ?? []).length ? "; suppliers found on the web are listed below." : "; web findings are in the answer and on Sources."}

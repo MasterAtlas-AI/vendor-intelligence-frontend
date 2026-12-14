@@ -8,6 +8,7 @@ import type { ChatResponse, VendorDetail } from "@/lib/api/types";
 
 import { Chip, DEFAULT_WEIGHTS, Panel, type Ranked, rank, useVendorDetails, type Weights } from "./workspace-shared";
 import { ShortlistTab } from "./workspace-shortlist";
+import { CodesPanel } from "./workspace-codes";
 import { WebVendorsPanel } from "./workspace-web-vendors";
 import { CompareTab, ScorecardTab } from "./workspace-vendors";
 
@@ -232,7 +233,13 @@ export function Workspace({ exchange, exchanges }: { exchange: Exchange; exchang
       </div>
       <div ref={scroller} className="@container min-h-0 flex-1 overflow-y-auto p-4">
         {!shortlist.length && tab !== "activity" && tab !== "sources" ? (
-          (exchange.reply.web_vendors ?? []).length && tab === "shortlist" ? (
+          (exchange.reply.material_codes ?? []).length && tab === "shortlist" ? (
+            // A question about SAP codes: the codes it found, in full.
+            <div className="grid gap-4">
+              <CodesPanel codes={exchange.reply.material_codes ?? []} />
+              <WebVendorsPanel vendors={exchange.reply.web_vendors ?? []} />
+            </div>
+          ) : (exchange.reply.web_vendors ?? []).length && tab === "shortlist" ? (
             // Nothing in the knowledge base matched, but the web search found suppliers: show those.
             <div className="grid gap-4">
               <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground">

@@ -2,6 +2,7 @@
 
 import {
   BarChart3,
+  Barcode,
   BookmarkCheck,
   Building2,
   ChevronsUpDown,
@@ -80,6 +81,7 @@ const WORKSPACE: NavItem[] = [
   { href: "/assistant", label: "Assistant", icon: MessageSquare, permission: P.SEARCH_RUN },
   { href: "/vendors", label: "Vendors", icon: Factory, permission: P.VENDOR_READ },
   { href: "/equipment", label: "Equipment history", icon: Cog, permission: P.EQUIPMENT_READ, needsTenant: true },
+  { href: "/material-codes", label: "Material codes", icon: Barcode, permission: P.EQUIPMENT_READ, needsTenant: true },
   { href: "/categories", label: "Categories", icon: FolderTree, permission: P.VENDOR_READ },
   { href: "/projects", label: "Projects", icon: FolderKanban, permission: P.VENDOR_READ, needsTenant: true },
   { href: "/documents", label: "Document search", icon: FileSearch, permission: P.EQUIPMENT_READ, needsTenant: true },

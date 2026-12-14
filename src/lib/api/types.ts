@@ -89,6 +89,7 @@ export type AgentStep = S["AgentStep"];
 export type HistoryMatch = S["HistoryMatch"];
 export type DocumentMatch = S["DocumentMatch"];
 export type CodeMatch = S["CodeMatch"];
+export type ProjectSupplier = S["ProjectSupplier"];
 export type Conversation = S["ConversationRead"];
 export type ConversationDetail = S["ConversationDetail"];
 

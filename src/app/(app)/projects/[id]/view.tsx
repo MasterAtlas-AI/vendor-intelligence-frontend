@@ -1,5 +1,6 @@
 "use client";
 
+import { SuppliersCard } from "@/components/projects/suppliers-card";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ClipboardList, FilePlus, Pencil, Plus, Trash2, UserPlus } from "lucide-react";
 import Link from "next/link";
@@ -406,6 +407,11 @@ export default function ProjectPage() {
               <Members project={p} />
             </div>
           </div>
+          {canReadHistory && (
+            <div className="mt-4">
+              <SuppliersCard projectId={p.id} />
+            </div>
+          )}
         </TabsContent>
         {canReadHistory && (
           <TabsContent value="equipment">

@@ -2108,6 +2108,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/{project_id}/suppliers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Project Suppliers
+         * @description Vendors and manufacturers on the project's equipment list, with the equipment each supplied.
+         */
+        get: operations["project_suppliers_api_v1_projects__project_id__suppliers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/vendors/{vendor_id}/history": {
         parameters: {
             query?: never;
@@ -6100,6 +6120,47 @@ export interface components {
             location: string | null;
             /** Kind */
             kind: string;
+        };
+        /**
+         * ProjectSupplier
+         * @description A vendor or manufacturer on a project's equipment list, with the equipment it supplied (SPE: "the project
+         *     view should list vendors used on that project, then the equipment bought from each vendor").
+         */
+        ProjectSupplier: {
+            /** Vendor Id */
+            vendor_id: string | null;
+            /** Name */
+            name: string;
+            /** Names On List */
+            names_on_list: string[];
+            /** Country */
+            country: string | null;
+            /** Roles */
+            roles: string[];
+            /** Lines */
+            lines: number;
+            /** Quantity */
+            quantity: number;
+            /** Categories */
+            categories: string[];
+            /** Equipment */
+            equipment: components["schemas"]["ProjectSupplierLine"][];
+        };
+        /** ProjectSupplierLine */
+        ProjectSupplierLine: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Tag */
+            tag: string;
+            /** Name */
+            name: string;
+            /** Category Name */
+            category_name: string | null;
+            /** Quantity */
+            quantity: number;
         };
         /** ProjectUpdate */
         ProjectUpdate: {
@@ -13001,6 +13062,41 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    project_suppliers_api_v1_projects__project_id__suppliers_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-api-key"?: string | null;
+                "x-act-as-tenant"?: string | null;
+            };
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectSupplier"][];
+                };
             };
             /** @description Validation Error */
             422: {

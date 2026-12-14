@@ -21,6 +21,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ApiError, api } from "@/lib/api/client";
 import type { Rfq, RfqVendor } from "@/lib/api/types";
 import { formatDateTime } from "@/lib/format";
+import { P, useCan } from "@/lib/auth/permissions";
 import { RFQ_ACTIONS } from "@/lib/rfqs";
 import { errorMessage } from "@/lib/validation";
 import { countryName } from "@/lib/vendors";
@@ -39,6 +40,8 @@ function money(amount: string | null | undefined, currency: string | null | unde
 
 /** Inline quote entry for one vendor (amount, currency, lead time) or a decline. */
 function QuoteEditor({ rfqId, row, onSaved }: { rfqId: string; row: RfqVendor; onSaved: (rows: RfqVendor[]) => void }) {
+  // Prices are commercial data: without commercial access (e.g. Engineering) only the lead time is recorded.
+  const canPrice = useCan(P.COMMERCIAL_READ);
   const [amount, setAmount] = useState(row.quote_amount ?? "");
   const [currency, setCurrency] = useState(row.currency ?? "USD");
   const [weeks, setWeeks] = useState(row.lead_time_weeks?.toString() ?? "");
@@ -50,17 +53,25 @@ function QuoteEditor({ rfqId, row, onSaved }: { rfqId: string; row: RfqVendor; o
   });
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <Input aria-label={`Quote from ${row.vendor.display_name}`} className="h-8 w-28" inputMode="decimal" placeholder="Amount" value={amount} onChange={(e) => setAmount(e.target.value)} />
-      <Input aria-label="Currency" className="h-8 w-16 uppercase" maxLength={3} value={currency} onChange={(e) => setCurrency(e.target.value)} />
+      {canPrice && (
+        <>
+          <Input aria-label={`Quote from ${row.vendor.display_name}`} className="h-8 w-28" inputMode="decimal" placeholder="Amount" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          <Input aria-label="Currency" className="h-8 w-16 uppercase" maxLength={3} value={currency} onChange={(e) => setCurrency(e.target.value)} />
+        </>
+      )}
       <Input aria-label="Lead time in weeks" className="h-8 w-20" inputMode="numeric" placeholder="Weeks" value={weeks} onChange={(e) => setWeeks(e.target.value)} />
       <Button
         size="xs"
-        disabled={save.isPending || !amount || Number.isNaN(Number(amount))}
+        disabled={save.isPending || (canPrice ? !amount || Number.isNaN(Number(amount)) : Number.isNaN(Number(weeks || 0)))}
         onClick={() =>
-          save.mutate({ quote_amount: Number(amount).toFixed(2), currency: currency || null, lead_time_weeks: weeks ? Number(weeks) : null })
+          save.mutate(
+            canPrice
+              ? { quote_amount: Number(amount).toFixed(2), currency: currency || null, lead_time_weeks: weeks ? Number(weeks) : null }
+              : { status: "quoted", lead_time_weeks: weeks ? Number(weeks) : null },
+          )
         }
       >
-        Save quote
+        {canPrice ? "Save quote" : "Quote received"}
       </Button>
       {row.status !== "declined" && (
         <Button size="xs" variant="ghost" disabled={save.isPending} onClick={() => save.mutate({ status: "declined" })}>
@@ -73,6 +84,7 @@ function QuoteEditor({ rfqId, row, onSaved }: { rfqId: string; row: RfqVendor; o
 
 export default function RfqPage() {
   const { id } = useParams<{ id: string }>();
+  const canPrice = useCan(P.COMMERCIAL_READ);
   const queryClient = useQueryClient();
   const rfq = useQuery({ queryKey: ["rfq", id], queryFn: () => api<Rfq>(`/rfqs/${id}`) });
   const vendors = useQuery({ queryKey: ["rfq-vendors", id], queryFn: () => api<RfqVendor[]>(`/rfqs/${id}/vendors`) });
@@ -238,7 +250,15 @@ export default function RfqPage() {
                       <TableCell>
                         <StatusBadge status={row.status} />
                       </TableCell>
-                      <TableCell className="text-right tabular-nums">{money(row.quote_amount, row.currency)}</TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {!canPrice && ["quoted", "awarded", "lost"].includes(row.status) ? (
+                          <span className="text-xs text-muted-foreground" title="Prices need access to commercial data">
+                            Hidden
+                          </span>
+                        ) : (
+                          money(row.quote_amount, row.currency)
+                        )}
+                      </TableCell>
                       <TableCell className="text-right tabular-nums">{row.lead_time_weeks !== null ? `${row.lead_time_weeks} wk` : "—"}</TableCell>
                       <TableCell className="text-right tabular-nums">
                         {row.scorecard_id ? (

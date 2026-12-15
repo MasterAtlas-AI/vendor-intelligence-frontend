@@ -46,6 +46,7 @@ export const API_KEY_SCOPES: { key: string; label: string }[] = [
   // the Valvesheet portal review proposals and run the data-quality AI on the shared knowledge base.
   { key: "knowledge:approve", label: "Review proposals and run data-quality AI (curators)" },
   { key: "audit:read", label: "Follow background jobs and read the audit log" },
+  { key: "scorecard:manage", label: "Score vendors on projects (create and edit scorecards)" },
 ];
 
 export function useCan(permission: string): boolean {

@@ -2052,6 +2052,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/procurement-records/page": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Page Procurement
+         * @description Purchase orders a page at a time, with the total and a text search. Amounts appear only with
+         *     commercial:read.
+         */
+        get: operations["page_procurement_api_v1_procurement_records_page_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/procurement-records/{record_id}": {
         parameters: {
             query?: never;
@@ -5756,6 +5777,13 @@ export interface components {
             low: string;
             /** High */
             high: string;
+        };
+        /** ProcurementPage */
+        ProcurementPage: {
+            /** Items */
+            items: components["schemas"]["ProcurementRead"][];
+            /** Total */
+            total: number;
         };
         /** ProcurementRead */
         ProcurementRead: {
@@ -12881,6 +12909,47 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProcurementRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    page_procurement_api_v1_procurement_records_page_get: {
+        parameters: {
+            query?: {
+                project_id?: string | null;
+                vendor_id?: string | null;
+                equipment_id?: string | null;
+                q?: string;
+                with_equipment?: boolean;
+                limit?: number;
+                offset?: number;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-api-key"?: string | null;
+                "x-act-as-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcurementPage"];
                 };
             };
             /** @description Validation Error */

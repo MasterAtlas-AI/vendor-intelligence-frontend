@@ -113,6 +113,7 @@ export type EquipmentSearch = S["EquipmentSearch"];
 export type EquipmentWrite = S["EquipmentWrite"];
 export type ProjectRef = S["ProjectRef"];
 export type ProcurementRecord = S["ProcurementRead"];
+export type ProcurementPage = S["ProcurementPage"];
 export type ProcurementWrite = S["ProcurementWrite"];
 export type KnowledgeNote = S["NoteRead"];
 export type NoteWrite = S["NoteWrite"];

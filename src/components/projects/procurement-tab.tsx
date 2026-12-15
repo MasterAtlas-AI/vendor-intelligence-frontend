@@ -1,15 +1,17 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { FilterSelect } from "@/components/filter-select";
+import { Pager } from "@/components/pager";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -19,7 +21,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { VerificationBadge } from "@/components/verification-badge";
 import { api } from "@/lib/api/client";
-import type { EquipmentPage, ProcurementRecord, ProcurementWrite, Verification } from "@/lib/api/types";
+import { useDebounced } from "@/hooks/use-debounced";
+import type { EquipmentPage, ProcurementPage, ProcurementRecord, ProcurementWrite, Verification } from "@/lib/api/types";
 import { P, useCan } from "@/lib/auth/permissions";
 import { humanize } from "@/lib/format";
 import { DEPARTMENTS, VERIFICATION } from "@/lib/history";
@@ -320,14 +323,31 @@ function OnTime({ value }: { value: boolean | null }) {
 }
 
 /** Purchase orders placed on the project: dates, lead times, on-time delivery and vendor performance. */
+const PAGE_SIZE = 50;
+
+/** The line itself, from the record's notes: imported SAP PO lines keep "Line 10: description · SAP material …"
+ *  on the first line and the source marker on the last; hand-entered records show their notes as written. */
+function itemText(notes: string): string {
+  const first = notes.split("\n").find((l) => l.trim() && !l.startsWith("[SAP PO report")) ?? "";
+  return first.replace(/^Line \d+:\s*/, "").trim();
+}
+
 export function ProjectProcurement({ projectId }: { projectId: string }) {
   const queryClient = useQueryClient();
   const canManage = useCan(P.EQUIPMENT_MANAGE);
   const [editing, setEditing] = useState<{ record: ProcurementRecord | null } | null>(null);
   const [deleting, setDeleting] = useState<ProcurementRecord | null>(null);
+  const [search, setSearch] = useState("");
+  const [withEquipment, setWithEquipment] = useState(false);
+  const [page, setPage] = useState(1);
+  const q = useDebounced(search.trim(), 300);
   const records = useQuery({
-    queryKey: ["procurement-records", { project_id: projectId }],
-    queryFn: () => api<ProcurementRecord[]>("/procurement-records", { query: { project_id: projectId } }),
+    queryKey: ["procurement-records", "page", { project_id: projectId, q, withEquipment, page }],
+    queryFn: () =>
+      api<ProcurementPage>("/procurement-records/page", {
+        query: { project_id: projectId, q, with_equipment: withEquipment, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE },
+      }),
+    placeholderData: (prev) => prev,
   });
   const remove = useMutation({
     mutationFn: (id: string) => api(`/procurement-records/${id}`, { method: "DELETE" }),
@@ -338,7 +358,9 @@ export function ProjectProcurement({ projectId }: { projectId: string }) {
     },
     onError: (e) => toast.error(errorMessage(e)),
   });
-  const rows = records.data ?? [];
+  const rows = records.data?.items ?? [];
+  const total = records.data?.total;
+  const filtered = Boolean(q) || withEquipment;
 
   return (
     <Card>
@@ -354,11 +376,42 @@ export function ProjectProcurement({ projectId }: { projectId: string }) {
         )}
       </CardHeader>
       <CardContent>
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+          <div className="relative w-full max-w-sm">
+            <Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search PO number, vendor, item or SAP code"
+              aria-label="Search purchase orders"
+              className="pl-8"
+            />
+          </div>
+          <Label className="flex items-center gap-2 text-sm font-normal">
+            <Checkbox
+              checked={withEquipment}
+              onCheckedChange={(v) => {
+                setWithEquipment(v === true);
+                setPage(1);
+              }}
+            />
+            Linked to equipment only
+          </Label>
+          {total !== undefined && (
+            <span className="ml-auto text-sm text-muted-foreground tabular-nums">
+              {total.toLocaleString()} {filtered ? "matching" : ""} PO line{total === 1 ? "" : "s"}
+            </span>
+          )}
+        </div>
         <div className="rounded-lg border">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>PO</TableHead>
+                <TableHead>Item</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Vendor</TableHead>
                 <TableHead>TBE</TableHead>
@@ -373,22 +426,22 @@ export function ProjectProcurement({ projectId }: { projectId: string }) {
             <TableBody>
               {records.isPending && (
                 <TableRow>
-                  <TableCell colSpan={10}>
+                  <TableCell colSpan={11}>
                     <Skeleton className="h-6" />
                   </TableCell>
                 </TableRow>
               )}
               {records.isError && (
                 <TableRow>
-                  <TableCell colSpan={10} className="whitespace-normal text-destructive">
+                  <TableCell colSpan={11} className="whitespace-normal text-destructive">
                     {errorMessage(records.error)}
                   </TableCell>
                 </TableRow>
               )}
               {records.isSuccess && rows.length === 0 && (
                 <TableRow>
-                  <TableCell colSpan={10} className="py-6 text-center whitespace-normal text-muted-foreground">
-                    No purchase orders recorded. Approved MEL rows with a PO number add them automatically.
+                  <TableCell colSpan={11} className="py-6 text-center whitespace-normal text-muted-foreground">
+                    {filtered ? "No purchase orders match." : "No purchase orders recorded. Approved MEL rows with a PO number add them automatically."}
                   </TableCell>
                 </TableRow>
               )}
@@ -400,6 +453,11 @@ export function ProjectProcurement({ projectId }: { projectId: string }) {
                     <div className="mt-1">
                       <VerificationBadge value={r.verification} />
                     </div>
+                  </TableCell>
+                  <TableCell className="max-w-72 text-sm whitespace-normal">
+                    <span className="line-clamp-2" title={r.notes}>
+                      {itemText(r.notes) || "—"}
+                    </span>
                   </TableCell>
                   <TableCell className="text-sm">{RECORD_LABELS[r.record_type]?.label ?? "PO"}</TableCell>
                   <TableCell className="max-w-40 text-sm whitespace-normal">
@@ -459,6 +517,7 @@ export function ProjectProcurement({ projectId }: { projectId: string }) {
             </TableBody>
           </Table>
         </div>
+        <Pager page={page} pageSize={PAGE_SIZE} total={total} onPage={setPage} loading={records.isFetching} />
       </CardContent>
       {editing && (
         <PoDialog

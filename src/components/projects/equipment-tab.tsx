@@ -4,7 +4,7 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { Pager } from "@/components/pager";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -19,6 +19,18 @@ import { attributeSummary, useAttributeIndex } from "./shared";
 
 const PAGE = 50;
 
+/** A vendor or maker name, linked to its vendor page when it has a record. */
+function Party({ id, name }: { id: string | null; name: string }) {
+  if (!name) return null;
+  return id ? (
+    <Link href={`/vendors/${id}`} className="hover:underline">
+      {name}
+    </Link>
+  ) : (
+    <>{name}</>
+  );
+}
+
 /** The project's recorded equipment lines (approved MEL rows and manual records). */
 export function ProjectEquipment({ projectId }: { projectId: string }) {
   const [q, setQ] = useState("");
@@ -32,7 +44,8 @@ export function ProjectEquipment({ projectId }: { projectId: string }) {
     placeholderData: keepPreviousData,
   });
   const rows = page.data?.items ?? [];
-  const total = page.data?.total ?? 0;
+  const total = page.data?.total;
+  const pageNo = Math.floor(offset / PAGE) + 1;
 
   return (
     <Card>
@@ -41,16 +54,23 @@ export function ProjectEquipment({ projectId }: { projectId: string }) {
         <CardDescription>Equipment lines recorded for this project, from its approved MEL rows and manual records.</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">
-        <Input
-          aria-label="Filter equipment"
-          placeholder="Filter by tag, description, vendor…"
-          value={q}
-          onChange={(e) => {
-            setQ(e.target.value);
-            setOffset(0);
-          }}
-          className="max-w-sm"
-        />
+        <div className="flex flex-wrap items-center gap-3">
+          <Input
+            aria-label="Filter equipment"
+            placeholder="Filter by tag, description, vendor…"
+            value={q}
+            onChange={(e) => {
+              setQ(e.target.value);
+              setOffset(0);
+            }}
+            className="max-w-sm"
+          />
+          {total !== undefined && (
+            <span className="ml-auto text-sm text-muted-foreground tabular-nums">
+              {total.toLocaleString()} {term ? "matching " : ""}equipment line{total === 1 ? "" : "s"}
+            </span>
+          )}
+        </div>
         <div className="rounded-lg border">
           <Table>
             <TableHeader>
@@ -58,7 +78,7 @@ export function ProjectEquipment({ projectId }: { projectId: string }) {
                 <TableHead>Tag</TableHead>
                 <TableHead>Description</TableHead>
                 <TableHead>Category</TableHead>
-                <TableHead>Vendor</TableHead>
+                <TableHead>Vendor / maker</TableHead>
                 <TableHead>Key attributes</TableHead>
                 <TableHead>Verification</TableHead>
               </TableRow>
@@ -102,13 +122,14 @@ export function ProjectEquipment({ projectId }: { projectId: string }) {
                   </TableCell>
                   <TableCell className="max-w-40 text-sm whitespace-normal">{e.category_name ?? "—"}</TableCell>
                   <TableCell className="max-w-40 text-sm whitespace-normal">
-                    {e.vendor_id ? (
-                      <Link href={`/vendors/${e.vendor_id}`} className="hover:underline">
-                        {e.vendor_name}
-                      </Link>
-                    ) : (
-                      e.vendor_name || "—"
+                    <Party id={e.vendor_id} name={e.vendor_name} />
+                    {e.manufacturer_name && e.manufacturer_name !== e.vendor_name && (
+                      <div className="text-xs text-muted-foreground">
+                        {e.vendor_name ? "Made by " : "Maker: "}
+                        <Party id={e.manufacturer_id} name={e.manufacturer_name} />
+                      </div>
                     )}
+                    {!e.vendor_name && !e.manufacturer_name && "—"}
                   </TableCell>
                   <TableCell className="max-w-64 text-xs whitespace-normal text-muted-foreground">{attributeSummary(e.attributes, index) || "—"}</TableCell>
                   <TableCell>
@@ -119,21 +140,7 @@ export function ProjectEquipment({ projectId }: { projectId: string }) {
             </TableBody>
           </Table>
         </div>
-        {total > PAGE && (
-          <div className="flex items-center justify-between text-sm text-muted-foreground">
-            <span className="tabular-nums">
-              {offset + 1}–{Math.min(offset + PAGE, total)} of {total}
-            </span>
-            <div className="flex gap-2">
-              <Button size="sm" variant="outline" disabled={offset === 0 || page.isFetching} onClick={() => setOffset(Math.max(0, offset - PAGE))}>
-                Previous
-              </Button>
-              <Button size="sm" variant="outline" disabled={offset + PAGE >= total || page.isFetching} onClick={() => setOffset(offset + PAGE)}>
-                Next
-              </Button>
-            </div>
-          </div>
-        )}
+        <Pager page={pageNo} pageSize={PAGE} total={total} onPage={(p) => setOffset((p - 1) * PAGE)} loading={page.isFetching} />
       </CardContent>
     </Card>
   );

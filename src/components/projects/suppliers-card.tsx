@@ -5,6 +5,7 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { Pager } from "@/components/pager";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,6 +16,8 @@ import { countryName } from "@/lib/vendors";
 
 /** Who supplied the project's equipment: every vendor and manufacturer on its equipment list, the biggest first,
  *  each opening to the equipment it supplied. Built from the MEL, not from the evaluation shortlist above. */
+const PAGE_SIZE = 25;
+
 export function SuppliersCard({ projectId }: { projectId: string }) {
   const { data, isLoading } = useQuery({
     queryKey: ["project-suppliers", projectId],
@@ -22,6 +25,7 @@ export function SuppliersCard({ projectId }: { projectId: string }) {
   });
   const [filter, setFilter] = useState("");
   const [open, setOpen] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
   const rows = useMemo(() => {
     const q = filter.trim().toLowerCase();
     if (!q) return data ?? [];
@@ -34,6 +38,7 @@ export function SuppliersCard({ projectId }: { projectId: string }) {
     );
   }, [data, filter]);
   const linked = (data ?? []).filter((s) => s.vendor_id).length;
+  const shown = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
 
   if (!isLoading && !data?.length) return null;
   return (
@@ -46,7 +51,11 @@ export function SuppliersCard({ projectId }: { projectId: string }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">
-        <Input placeholder="Filter by supplier, equipment or tag…" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter suppliers" />
+        <Input placeholder="Filter by supplier, equipment or tag…" value={filter}
+          onChange={(e) => {
+            setFilter(e.target.value);
+            setPage(1);
+          }} aria-label="Filter suppliers" />
         {isLoading ? (
           <Skeleton className="h-40" />
         ) : (
@@ -62,7 +71,7 @@ export function SuppliersCard({ projectId }: { projectId: string }) {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((s) => {
+                {shown.map((s) => {
                   const key = s.vendor_id ?? `name:${s.name}`;
                   const isOpen = open === key;
                   return (
@@ -80,6 +89,7 @@ export function SuppliersCard({ projectId }: { projectId: string }) {
             </table>
           </div>
         )}
+        <Pager page={page} pageSize={PAGE_SIZE} total={isLoading ? undefined : rows.length} onPage={setPage} />
       </CardContent>
     </Card>
   );

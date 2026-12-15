@@ -11,6 +11,7 @@ import { toast } from "sonner";
 import { FilterSelect } from "@/components/filter-select";
 import { NewRfqDialog } from "@/components/rfqs/new-rfq-dialog";
 import { PageHeader } from "@/components/page-header";
+import { Pager } from "@/components/pager";
 import { ProjectDocuments } from "@/components/projects/documents-tab";
 import { ProjectEquipment } from "@/components/projects/equipment-tab";
 import { MelImport } from "@/components/projects/mel-import";
@@ -83,6 +84,8 @@ function AddVendor({ projectId, existing }: { projectId: string; existing: Set<s
   );
 }
 
+const VENDORS_PAGE_SIZE = 25;
+
 function Vendors({ project }: { project: ProjectRead }) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -112,6 +115,16 @@ function Vendors({ project }: { project: ProjectRead }) {
     onError: (e) => toast.error(errorMessage(e)),
   });
   const rows = vendors.data ?? [];
+  const [filter, setFilter] = useState("");
+  const [stage, setStage] = useState("");
+  const [page, setPage] = useState(1);
+  const q = filter.trim().toLowerCase();
+  const matching = rows.filter(
+    (r) =>
+      (!stage || r.stage === stage) &&
+      (!q || r.vendor.display_name.toLowerCase().includes(q) || (r.note ?? "").toLowerCase().includes(q)),
+  );
+  const shown = matching.slice((page - 1) * VENDORS_PAGE_SIZE, page * VENDORS_PAGE_SIZE);
 
   return (
     <Card>
@@ -121,6 +134,34 @@ function Vendors({ project }: { project: ProjectRead }) {
       </CardHeader>
       <CardContent className="grid gap-4">
         {project.can_edit && <AddVendor projectId={project.id} existing={new Set(rows.map((r) => r.vendor.id))} />}
+        {rows.length > VENDORS_PAGE_SIZE && (
+          <div className="flex flex-wrap items-center gap-3">
+            <Input
+              value={filter}
+              onChange={(e) => {
+                setFilter(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Filter the vendors on this project…"
+              aria-label="Filter project vendors"
+              className="max-w-sm"
+            />
+            <FilterSelect
+              label="Stage"
+              anyLabel="Any stage"
+              value={stage}
+              onChange={(v) => {
+                setStage(v);
+                setPage(1);
+              }}
+              options={STAGES}
+              className="w-36"
+            />
+            <span className="ml-auto text-sm text-muted-foreground tabular-nums">
+              {matching.length === rows.length ? `${rows.length} vendors` : `${matching.length} of ${rows.length} vendors`}
+            </span>
+          </div>
+        )}
         <div className="rounded-lg border">
           <Table>
             <TableHeader>
@@ -147,7 +188,14 @@ function Vendors({ project }: { project: ProjectRead }) {
                   </TableCell>
                 </TableRow>
               )}
-              {rows.map((r) => (
+              {vendors.isSuccess && rows.length > 0 && matching.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={5} className="py-6 text-center whitespace-normal text-muted-foreground">
+                    No vendor on this project matches that filter.
+                  </TableCell>
+                </TableRow>
+              )}
+              {shown.map((r) => (
                 <TableRow key={r.vendor.id}>
                   <TableCell className="tabular-nums text-muted-foreground">{r.rank ?? "—"}</TableCell>
                   <TableCell className="max-w-64 whitespace-normal">
@@ -198,6 +246,7 @@ function Vendors({ project }: { project: ProjectRead }) {
             </TableBody>
           </Table>
         </div>
+        <Pager page={page} pageSize={VENDORS_PAGE_SIZE} total={vendors.isSuccess ? matching.length : undefined} onPage={setPage} />
       </CardContent>
     </Card>
   );

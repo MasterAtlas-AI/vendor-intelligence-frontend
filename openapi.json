@@ -6942,6 +6942,119 @@
         }
       }
     },
+    "/api/v1/admin/proposals/{proposal_id}/items/{item_id}/resolve-website": {
+      "post": {
+        "tags": [
+          "proposals"
+        ],
+        "summary": "Resolve Website",
+        "description": "A website another vendor already owns: merge the two vendors, or keep it as a group website.",
+        "operationId": "resolve_website_api_v1_admin_proposals__proposal_id__items__item_id__resolve_website_post",
+        "parameters": [
+          {
+            "name": "proposal_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Proposal Id"
+            }
+          },
+          {
+            "name": "item_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Item Id"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "x-act-as-tenant",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Act-As-Tenant"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebsiteResolution"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/proposals/bulk": {
       "post": {
         "tags": [
@@ -34642,6 +34755,46 @@
         ],
         "title": "WebVendor",
         "description": "A supplier the AI's web search found for the request that isn't on the shortlist: shown beside it, unscored\n(nothing about it is verified yet). `known_vendor_id` is set when it is already in the knowledge base."
+      },
+      "WebsiteResolution": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "merge",
+              "group_website"
+            ],
+            "title": "Action"
+          },
+          "keep": {
+            "type": "string",
+            "enum": [
+              "this",
+              "other"
+            ],
+            "title": "Keep",
+            "default": "this"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Note",
+            "default": ""
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version",
+            "description": "The proposal version you reviewed (optimistic locking)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "action",
+          "version"
+        ],
+        "title": "WebsiteResolution",
+        "description": "What to do with an item whose website another vendor already owns."
       },
       "YearCount": {
         "properties": {

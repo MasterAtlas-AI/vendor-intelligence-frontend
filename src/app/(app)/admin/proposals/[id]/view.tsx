@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, ExternalLink, MessageCircleQuestion, Pencil, X } from "lucide-react";
+import { ArrowLeft, Check, ExternalLink, GitMerge, Globe, MessageCircleQuestion, Pencil, X } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useState } from "react";
@@ -55,9 +55,14 @@ function useCodeNames() {
 function PayloadView({ item }: { item: ProposalItemRead }) {
   const name = useCodeNames();
   const entries = Object.entries(item.payload).filter(
-    ([, v]) => v !== null && v !== "" && !(typeof v === "object" && Object.keys(v as object).length === 0),
+    ([k, v]) => !k.startsWith("conflict") && v !== null && v !== "" && !(typeof v === "object" && Object.keys(v as object).length === 0),
   );
+  const conflict = item.status === "pending" && typeof item.payload.conflict === "string" ? item.payload.conflict : null;
   return (
+    <>
+    {conflict && (
+      <p className="mb-2 rounded-md bg-amber-100 px-2 py-1.5 text-xs text-amber-800 dark:bg-amber-950 dark:text-amber-300">Not applied: {conflict}</p>
+    )}
     <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
       {entries.map(([k, v]) => {
         let shown: React.ReactNode = typeof v === "object" ? JSON.stringify(v) : String(v);
@@ -72,6 +77,78 @@ function PayloadView({ item }: { item: ProposalItemRead }) {
         );
       })}
     </dl>
+    </>
+  );
+}
+
+/** An item whose website another vendor owns (approving it clashed): merge the two vendors (same company) or keep it
+ *  as a group website. Rejecting it is the usual per-item reject. */
+function WebsiteClash({ proposal, item }: { proposal: ProposalDetail; item: ProposalItemRead }) {
+  const queryClient = useQueryClient();
+  const [merging, setMerging] = useState(false);
+  const [keep, setKeep] = useState<"this" | "other">("this");
+  const [note, setNote] = useState("");
+  const named = item.payload.conflict_vendor_name;
+  const owner =
+    typeof named === "string" && named ? named : (/already belongs to (.+?)\. /.exec(String(item.payload.conflict ?? ""))?.[1] ?? "the other vendor");
+  const here = proposal.subject_vendor?.display_name ?? "this vendor";
+  const resolve = useMutation({
+    mutationFn: (body: { action: "merge" | "group_website"; keep?: "this" | "other" }) =>
+      api<ProposalDetail>(`/admin/proposals/${proposal.id}/items/${item.id}/resolve-website`, {
+        method: "POST",
+        body: { ...body, note: note.trim(), version: proposal.version },
+      }),
+    onSuccess: (d, body) => {
+      queryClient.setQueryData(["proposal", proposal.id], d);
+      void queryClient.invalidateQueries({ queryKey: ["proposals"] });
+      void queryClient.invalidateQueries({ queryKey: ["vendors"] });
+      setMerging(false);
+      toast.success(body.action === "merge" ? "Vendors merged" : "Saved as a group website");
+    },
+    onError: (e) => toast.error(errorMessage(e)),
+  });
+  return (
+    <div className="flex flex-wrap gap-2">
+      <Button size="xs" variant="outline" onClick={() => setMerging(true)}>
+        <GitMerge /> Merge vendors
+      </Button>
+      <Button size="xs" variant="outline" disabled={resolve.isPending} onClick={() => resolve.mutate({ action: "group_website" })}>
+        <Globe /> Save as group website
+      </Button>
+      <Dialog open={merging} onOpenChange={setMerging}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Merge the two vendors</DialogTitle>
+            <DialogDescription>
+              Use this when {here} and {owner} are the same company. The record you keep takes the other one&apos;s website, facts, names and
+              organizations&apos; records; the other is retired.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-2 text-sm">
+            {(
+              [
+                ["this", here],
+                ["other", owner],
+              ] as const
+            ).map(([value, name]) => (
+              <Label key={value} className="flex items-center gap-2 rounded-md border p-2 font-normal">
+                <input type="radio" name="keep" checked={keep === value} onChange={() => setKeep(value)} />
+                Keep <span className="font-medium">{name}</span>
+              </Label>
+            ))}
+            <Textarea rows={2} placeholder="Note (optional)" value={note} onChange={(e) => setNote(e.target.value)} />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setMerging(false)}>
+              Cancel
+            </Button>
+            <Button disabled={resolve.isPending} onClick={() => resolve.mutate({ action: "merge", keep })}>
+              {resolve.isPending ? "Merging…" : "Merge"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }
 
@@ -374,6 +451,7 @@ export default function ProposalReviewPage() {
                 ) : (
                   <PayloadView item={item} />
                 )}
+                {item.status === "pending" && open && typeof item.payload.conflict === "string" && <WebsiteClash proposal={p} item={item} />}
                 <EvidenceView evidence={item.evidence} />
                 {item.reject_reason && <p className="text-xs text-destructive">Rejected: {item.reject_reason}</p>}
               </div>

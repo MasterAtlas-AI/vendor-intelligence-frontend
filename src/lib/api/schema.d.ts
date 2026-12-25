@@ -1033,6 +1033,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/proposals/{proposal_id}/items/{item_id}/resolve-website": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resolve Website
+         * @description A website another vendor already owns: merge the two vendors, or keep it as a group website.
+         */
+        post: operations["resolve_website_api_v1_admin_proposals__proposal_id__items__item_id__resolve_website_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/proposals/bulk": {
         parameters: {
             query?: never;
@@ -8156,6 +8176,33 @@ export interface components {
             /** Known Vendor Name */
             known_vendor_name?: string | null;
         };
+        /**
+         * WebsiteResolution
+         * @description What to do with an item whose website another vendor already owns.
+         */
+        WebsiteResolution: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "merge" | "group_website";
+            /**
+             * Keep
+             * @default this
+             * @enum {string}
+             */
+            keep: "this" | "other";
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Version
+             * @description The proposal version you reviewed (optimistic locking)
+             */
+            version: number;
+        };
         /** YearCount */
         YearCount: {
             /** Year */
@@ -10621,6 +10668,46 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["Decision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalDetail"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    resolve_website_api_v1_admin_proposals__proposal_id__items__item_id__resolve_website_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-api-key"?: string | null;
+                "x-act-as-tenant"?: string | null;
+            };
+            path: {
+                proposal_id: string;
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WebsiteResolution"];
             };
         };
         responses: {

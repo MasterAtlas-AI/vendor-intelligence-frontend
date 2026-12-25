@@ -13506,6 +13506,167 @@
         }
       }
     },
+    "/api/v1/procurement-records/orders": {
+      "get": {
+        "tags": [
+          "project history"
+        ],
+        "summary": "Page Procurement Orders",
+        "description": "Purchase orders a page at a time, each with its matching lines (one row per PO, not per line).",
+        "operationId": "page_procurement_orders_api_v1_procurement_records_orders_get",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "vendor_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Vendor Id"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "with_equipment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "With Equipment"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 25,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "x-act-as-tenant",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Act-As-Tenant"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcurementOrderPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/procurement-records/page": {
       "get": {
         "tags": [
@@ -21474,6 +21635,23 @@
             "type": "array",
             "title": "Document Matches"
           },
+          "purchase_matches": {
+            "items": {
+              "$ref": "#/components/schemas/PurchaseMatch"
+            },
+            "type": "array",
+            "title": "Purchase Matches"
+          },
+          "purchase_lines": {
+            "type": "integer",
+            "title": "Purchase Lines",
+            "default": 0
+          },
+          "purchase_orders": {
+            "type": "integer",
+            "title": "Purchase Orders",
+            "default": 0
+          },
           "material_codes": {
             "items": {
               "$ref": "#/components/schemas/CodeMatch"
@@ -27484,6 +27662,101 @@
         ],
         "title": "PriceStat"
       },
+      "ProcurementOrder": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "po_number": {
+            "type": "string",
+            "title": "Po Number"
+          },
+          "po_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Po Date"
+          },
+          "vendor_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor Id"
+          },
+          "vendor_name": {
+            "type": "string",
+            "title": "Vendor Name"
+          },
+          "line_count": {
+            "type": "integer",
+            "title": "Line Count"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ProcurementRead"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "project_id",
+          "po_number",
+          "po_date",
+          "vendor_id",
+          "vendor_name",
+          "line_count",
+          "lines"
+        ],
+        "title": "ProcurementOrder",
+        "description": "One purchase order with its lines (a SAP PO has a line per item): the lines matching the search, in line\norder. A record without a PO number is an order of its own."
+      },
+      "ProcurementOrderPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ProcurementOrder"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "total_lines": {
+            "type": "integer",
+            "title": "Total Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "total_lines"
+        ],
+        "title": "ProcurementOrderPage"
+      },
       "ProcurementPage": {
         "properties": {
           "items": {
@@ -29554,6 +29827,91 @@
           "version"
         ],
         "title": "ProposalSummary"
+      },
+      "PurchaseMatch": {
+        "properties": {
+          "ref": {
+            "type": "string",
+            "title": "Ref"
+          },
+          "record_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Record Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "project_name": {
+            "type": "string",
+            "title": "Project Name"
+          },
+          "po_number": {
+            "type": "string",
+            "title": "Po Number"
+          },
+          "po_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Po Date"
+          },
+          "vendor_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vendor Id"
+          },
+          "vendor_name": {
+            "type": "string",
+            "title": "Vendor Name"
+          },
+          "item": {
+            "type": "string",
+            "title": "Item"
+          },
+          "equipment_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equipment Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ref",
+          "record_id",
+          "project_id",
+          "project_name",
+          "po_number",
+          "po_date",
+          "vendor_id",
+          "vendor_name",
+          "item",
+          "equipment_id"
+        ],
+        "title": "PurchaseMatch",
+        "description": "One of the organization's own purchase order lines matching the question (\"what did we buy from Hawa\")."
       },
       "QualityDashboard": {
         "properties": {
@@ -31916,6 +32274,11 @@
             "title": "Our Equipment",
             "default": 0
           },
+          "our_po_lines": {
+            "type": "integer",
+            "title": "Our Po Lines",
+            "default": 0
+          },
           "flags": {
             "items": {
               "type": "string"
@@ -33883,6 +34246,11 @@
           "purchase_orders": {
             "type": "integer",
             "title": "Purchase Orders"
+          },
+          "purchase_order_lines": {
+            "type": "integer",
+            "title": "Purchase Order Lines",
+            "default": 0
           },
           "quotations": {
             "type": "integer",

@@ -98,6 +98,11 @@ function AddToProject({ open, onOpenChange, vendorIds }: { open: boolean; onOpen
   );
 }
 
+/** "12 lines · 140 PO lines": the vendor's equipment lines and purchase order lines on the organization's projects. */
+function ourLines(r: { our_equipment: number; our_po_lines?: number }): string {
+  return [r.our_equipment ? `${r.our_equipment} lines` : "", r.our_po_lines ? `${r.our_po_lines} PO lines` : ""].filter(Boolean).join(" · ");
+}
+
 export function ShortlistTab({
   reply,
   question,
@@ -302,7 +307,7 @@ export function ShortlistTab({
                     <td className="p-2 tabular-nums">
                       {r.our_projects ? (
                         <Link href={`/vendors/${r.vendor_id}`} className="hover:underline" onClick={(e) => e.stopPropagation()} title="Your organization's own records">
-                          {r.our_projects} <span className="text-xs text-muted-foreground">({r.our_equipment} lines)</span>
+                          {r.our_projects} <span className="text-xs text-muted-foreground">({ourLines(r)})</span>
                         </Link>
                       ) : (
                         <span className="text-muted-foreground">0</span>
@@ -400,7 +405,7 @@ export function ShortlistTab({
                             <td className="p-2 tabular-nums">
                               {r.our_projects ? (
                                 <Link href={`/vendors/${r.vendor_id}`} className="hover:underline" onClick={(e) => e.stopPropagation()} title="Your organization's own records">
-                                  {r.our_projects} <span className="text-xs text-muted-foreground">({r.our_equipment} lines)</span>
+                                  {r.our_projects} <span className="text-xs text-muted-foreground">({ourLines(r)})</span>
                                 </Link>
                               ) : (
                                 <span className="text-muted-foreground">0</span>

@@ -36,7 +36,7 @@ function HistoryBody({ vendorId }: { vendorId: string }) {
       <div className="grid grid-cols-2 gap-2">
         <Stat label="Projects" value={h.projects.length} />
         <Stat label="Equipment lines" value={h.equipment_count} />
-        <Stat label="Purchase orders" value={h.purchase_orders} />
+        <Stat label="Purchase orders" value={h.purchase_order_lines > h.purchase_orders ? `${h.purchase_orders} (${h.purchase_order_lines} items)` : h.purchase_orders} />
         <Stat label="Quotations" value={h.quotations} />
         <Stat
           label="Technically accepted"

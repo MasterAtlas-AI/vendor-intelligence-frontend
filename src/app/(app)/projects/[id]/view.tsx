@@ -4,7 +4,7 @@ import { SuppliersCard } from "@/components/projects/suppliers-card";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ClipboardList, FilePlus, Pencil, Plus, Trash2, UserPlus } from "lucide-react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -372,7 +372,11 @@ function EditProjectDialog({ project, open, onOpenChange }: { project: ProjectRe
   );
 }
 
+const TABS = ["vendors", "suppliers", "equipment", "mel", "procurement", "documents", "notes"];
+
 export default function ProjectPage() {
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get("tab");
   const { id } = useParams<{ id: string }>();
   const queryClient = useQueryClient();
   const project = useQuery({ queryKey: ["project", id], queryFn: () => api<ProjectRead>(`/projects/${id}`) });
@@ -440,9 +444,10 @@ export default function ProjectPage() {
       <NewRfqDialog open={rfqOpen} onOpenChange={setRfqOpen} projectId={p.id} />
       {editing && <EditProjectDialog project={p} open onOpenChange={setEditing} />}
       {p.description &&<p className="mb-4 max-w-3xl text-sm whitespace-pre-wrap text-muted-foreground">{p.description}</p>}
-      <Tabs defaultValue={p.kind === "historical" && canReadHistory ? "equipment" : "vendors"}>
+      <Tabs defaultValue={TABS.includes(tabParam ?? "") ? (tabParam as string) : p.kind === "historical" && canReadHistory ? "equipment" : "vendors"}>
         <TabsList className="h-auto flex-wrap">
           <TabsTrigger value="vendors">Vendors &amp; members</TabsTrigger>
+          {canReadHistory && <TabsTrigger value="suppliers">Suppliers</TabsTrigger>}
           {canReadHistory && <TabsTrigger value="equipment">Equipment</TabsTrigger>}
           {canManageHistory && <TabsTrigger value="mel">MEL import</TabsTrigger>}
           {canReadHistory && <TabsTrigger value="procurement">Procurement</TabsTrigger>}
@@ -456,12 +461,12 @@ export default function ProjectPage() {
               <Members project={p} />
             </div>
           </div>
-          {canReadHistory && (
-            <div className="mt-4">
-              <SuppliersCard projectId={p.id} />
-            </div>
-          )}
         </TabsContent>
+        {canReadHistory && (
+          <TabsContent value="suppliers">
+            <SuppliersCard projectId={p.id} />
+          </TabsContent>
+        )}
         {canReadHistory && (
           <TabsContent value="equipment">
             <ProjectEquipment projectId={p.id} />
@@ -474,7 +479,7 @@ export default function ProjectPage() {
         )}
         {canReadHistory && (
           <TabsContent value="procurement">
-            <ProjectProcurement projectId={p.id} />
+            <ProjectProcurement projectId={p.id} initialQuery={tabParam === "procurement" ? (searchParams.get("q") ?? "") : ""} />
           </TabsContent>
         )}
         {canReadHistory && (

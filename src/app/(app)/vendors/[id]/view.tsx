@@ -20,6 +20,7 @@ import { LookupResults, ResearchResults } from "@/components/quality/ai-fill";
 import { ProductResults } from "@/components/vendors/product-research";
 import { ProjectsCard } from "@/components/vendors/projects-card";
 import { VendorAiActions, type VendorAiJobs } from "@/components/vendors/vendor-ai-actions";
+import { ViewAsTenantCard } from "@/components/vendors/view-as-tenant";
 import { ManufacturingCapability, SupportNetwork, VendorDocuments } from "@/components/vendors/vendor-capability";
 import { AfterSalesSummary, VendorFacts } from "@/components/vendors/vendor-facts";
 import { api } from "@/lib/api/client";
@@ -106,6 +107,7 @@ export default function VendorDetailPage() {
   const { id } = useParams<{ id: string }>();
   const actAs = useAuth((s) => s.actAs);
   const hasTenant = useAuth((s) => Boolean(s.user?.tenant || s.actAs));
+  const canViewAs = useCan(P.TENANT_MANAGE); // platform staff can view as an organization
   const [productJob, setProductJob] = useState<string | null>(null);
   // AI jobs started from this page ("Get everything with AI" or one of "More AI options"), each shown with its results.
   const [lookupJobs, setLookupJobs] = useState<VendorAiJobs["lookups"]>([]);
@@ -210,6 +212,7 @@ export default function VendorDetailPage() {
           </Card>
         </div>
         <div className="grid content-start gap-4">
+          {!hasTenant && canViewAs && <ViewAsTenantCard />}
           {hasTenant && <YourRecord vendor={v} />}
           {hasTenant && <ProjectsCard vendor={v} />}
           {hasTenant && <OurHistory vendorId={v.id} />}

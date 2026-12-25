@@ -1,9 +1,9 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { toast } from "sonner";
 
 import { ConfirmDialog } from "@/components/confirm-dialog";
@@ -22,7 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { VerificationBadge } from "@/components/verification-badge";
 import { api } from "@/lib/api/client";
 import { useDebounced } from "@/hooks/use-debounced";
-import type { EquipmentPage, ProcurementPage, ProcurementRecord, ProcurementWrite, Verification } from "@/lib/api/types";
+import type { EquipmentPage, ProcurementOrder, ProcurementOrderPage, ProcurementRecord, ProcurementWrite, Verification } from "@/lib/api/types";
 import { P, useCan } from "@/lib/auth/permissions";
 import { humanize } from "@/lib/format";
 import { DEPARTMENTS, VERIFICATION } from "@/lib/history";
@@ -323,7 +323,7 @@ function OnTime({ value }: { value: boolean | null }) {
 }
 
 /** Purchase orders placed on the project: dates, lead times, on-time delivery and vendor performance. */
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 25; // purchase orders per page (each with its lines)
 
 /** The line itself, from the record's notes: imported SAP PO lines keep "Line 10: description · SAP material …"
  *  on the first line and the source marker on the last; hand-entered records show their notes as written. */
@@ -332,23 +332,53 @@ function itemText(notes: string): string {
   return first.replace(/^Line \d+:\s*/, "").trim();
 }
 
-export function ProjectProcurement({ projectId }: { projectId: string }) {
+/** What tells a PO's lines apart: the line's long text from SAP (e.g. "WITH 1/2" NPT(F) SCREWED END"). */
+function lineDetail(notes: string): string {
+  const lines = notes.split("\n").filter((l) => l.trim() && !l.startsWith("[SAP PO report"));
+  return lines.slice(1).join(" ").trim();
+}
+
+/** The item name alone, for the order's summary ("Colour Flow Needle Valves"). */
+function itemName(notes: string): string {
+  return itemText(notes).split(" · ")[0];
+}
+
+/** A short summary of an order's items: "Check valve, Sealant fitting +3 more". */
+function itemsSummary(o: ProcurementOrder): string {
+  const names = [...new Set(o.lines.map((l) => itemName(l.notes)).filter(Boolean))];
+  return names.slice(0, 2).join(", ") + (names.length > 2 ? ` +${names.length - 2} more` : "");
+}
+
+/** One value when every line agrees, else nothing (for the order's summary row). */
+function same<T>(values: T[]): T | null {
+  return values.length && values.every((v) => v === values[0]) ? values[0] : null;
+}
+
+export function ProjectProcurement({ projectId, initialQuery = "" }: { projectId: string; initialQuery?: string }) {
   const queryClient = useQueryClient();
   const canManage = useCan(P.EQUIPMENT_MANAGE);
   const [editing, setEditing] = useState<{ record: ProcurementRecord | null } | null>(null);
   const [deleting, setDeleting] = useState<ProcurementRecord | null>(null);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialQuery);
   const [withEquipment, setWithEquipment] = useState(false);
   const [page, setPage] = useState(1);
   const q = useDebounced(search.trim(), 300);
+  const [open, setOpen] = useState<Set<string>>(() => new Set());
   const records = useQuery({
-    queryKey: ["procurement-records", "page", { project_id: projectId, q, withEquipment, page }],
+    queryKey: ["procurement-records", "orders", { project_id: projectId, q, withEquipment, page }],
     queryFn: () =>
-      api<ProcurementPage>("/procurement-records/page", {
+      api<ProcurementOrderPage>("/procurement-records/orders", {
         query: { project_id: projectId, q, with_equipment: withEquipment, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE },
       }),
     placeholderData: (prev) => prev,
   });
+  const toggle = (key: string) =>
+    setOpen((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
   const remove = useMutation({
     mutationFn: (id: string) => api(`/procurement-records/${id}`, { method: "DELETE" }),
     onSuccess: () => {
@@ -358,8 +388,9 @@ export function ProjectProcurement({ projectId }: { projectId: string }) {
     },
     onError: (e) => toast.error(errorMessage(e)),
   });
-  const rows = records.data?.items ?? [];
+  const orders = records.data?.items ?? [];
   const total = records.data?.total;
+  const totalLines = records.data?.total_lines;
   const filtered = Boolean(q) || withEquipment;
 
   return (
@@ -402,7 +433,7 @@ export function ProjectProcurement({ projectId }: { projectId: string }) {
           </Label>
           {total !== undefined && (
             <span className="ml-auto text-sm text-muted-foreground tabular-nums">
-              {total.toLocaleString()} {filtered ? "matching" : ""} PO line{total === 1 ? "" : "s"}
+              {total.toLocaleString()} {filtered ? "matching" : ""} PO{total === 1 ? "" : "s"} · {(totalLines ?? 0).toLocaleString()} line{totalLines === 1 ? "" : "s"}
             </span>
           )}
         </div>
@@ -438,82 +469,151 @@ export function ProjectProcurement({ projectId }: { projectId: string }) {
                   </TableCell>
                 </TableRow>
               )}
-              {records.isSuccess && rows.length === 0 && (
+              {records.isSuccess && orders.length === 0 && (
                 <TableRow>
                   <TableCell colSpan={11} className="py-6 text-center whitespace-normal text-muted-foreground">
                     {filtered ? "No purchase orders match." : "No purchase orders recorded. Approved MEL rows with a PO number add them automatically."}
                   </TableCell>
                 </TableRow>
               )}
-              {rows.map((r) => (
-                <TableRow key={r.id}>
-                  <TableCell className="max-w-40 whitespace-normal">
-                    <div className="font-mono text-xs">{r.po_number || "—"}</div>
-                    <div className="text-xs text-muted-foreground">{r.po_date ? dateInput(r.po_date) : ""}</div>
-                    <div className="mt-1">
-                      <VerificationBadge value={r.verification} />
-                    </div>
-                  </TableCell>
-                  <TableCell className="max-w-72 text-sm whitespace-normal">
-                    <span className="line-clamp-2" title={r.notes}>
-                      {itemText(r.notes) || "—"}
-                    </span>
-                  </TableCell>
-                  <TableCell className="text-sm">{RECORD_LABELS[r.record_type]?.label ?? "PO"}</TableCell>
-                  <TableCell className="max-w-40 text-sm whitespace-normal">
-                    {r.vendor_id ? (
-                      <Link href={`/vendors/${r.vendor_id}`} className="hover:underline">
-                        {r.vendor_name || "—"}
-                      </Link>
-                    ) : (
-                      r.vendor_name || "—"
+              {orders.map((o) => {
+                const single = o.line_count === 1 && o.lines.length === 1;
+                const expanded = single || open.has(`${o.project_id}:${o.key}`);
+                const status = same(o.lines.map((l) => l.status));
+                const currency = same(o.lines.map((l) => l.currency));
+                const amounts = o.lines.filter((l) => !l.commercial_hidden && l.amount !== null);
+                const lead = same(o.lines.map((l) => l.lead_time_weeks));
+                return (
+                  <Fragment key={`${o.project_id}:${o.key}`}>
+                    {!single && (
+                      <TableRow className="cursor-pointer bg-muted/30 hover:bg-muted/50" onClick={() => toggle(`${o.project_id}:${o.key}`)}>
+                        <TableCell className="max-w-40 whitespace-normal">
+                          <button
+                            type="button"
+                            className="flex items-center gap-1 font-mono text-xs font-medium"
+                            aria-expanded={expanded}
+                            aria-label={`${expanded ? "Hide" : "Show"} the lines of PO ${o.po_number}`}
+                          >
+                            {expanded ? <ChevronDown className="size-3.5" /> : <ChevronRight className="size-3.5" />}
+                            {o.po_number || "—"}
+                          </button>
+                          <div className="pl-4.5 text-xs text-muted-foreground">{o.po_date ? dateInput(o.po_date) : ""}</div>
+                        </TableCell>
+                        <TableCell className="max-w-72 text-sm whitespace-normal">
+                          <span className="font-medium">
+                            {o.line_count} item{o.line_count === 1 ? "" : "s"}
+                          </span>
+                          <span className="line-clamp-1 text-muted-foreground">{itemsSummary(o)}</span>
+                        </TableCell>
+                        <TableCell className="text-sm">{RECORD_LABELS[o.lines[0].record_type]?.label ?? "PO"}</TableCell>
+                        <TableCell className="max-w-40 text-sm whitespace-normal">
+                          {o.vendor_id ? (
+                            <Link href={`/vendors/${o.vendor_id}`} className="hover:underline" onClick={(e) => e.stopPropagation()}>
+                              {o.vendor_name || "—"}
+                            </Link>
+                          ) : (
+                            o.vendor_name || "—"
+                          )}
+                        </TableCell>
+                        <TableCell />
+                        <TableCell>{status ? <StatusBadge status={status} /> : <span className="text-xs text-muted-foreground">Mixed</span>}</TableCell>
+                        <TableCell className="text-right text-sm tabular-nums">{lead !== null ? `${lead} wk` : "—"}</TableCell>
+                        <TableCell />
+                        <TableCell className="text-right text-sm tabular-nums">
+                          {amounts.length && currency !== null
+                            ? `${amounts.reduce((sum, l) => sum + Number(l.amount), 0).toLocaleString(undefined, { maximumFractionDigits: 2 })} ${currency ?? ""}`
+                            : "—"}
+                        </TableCell>
+                        <TableCell />
+                        {canManage && <TableCell />}
+                      </TableRow>
                     )}
-                    {r.equipment_id && (
-                      <div>
-                        <Link href={`/equipment/${r.equipment_id}`} className="text-xs text-muted-foreground hover:underline">
-                          Equipment line
-                        </Link>
-                      </div>
+                    {expanded &&
+                      o.lines.map((r) => (
+                        <TableRow key={r.id}>
+                          <TableCell className="max-w-40 whitespace-normal">
+                            {single ? (
+                              <>
+                                <div className="font-mono text-xs font-medium">{r.po_number || "—"}</div>
+                                <div className="text-xs text-muted-foreground">{r.po_date ? dateInput(r.po_date) : ""}</div>
+                              </>
+                            ) : null}
+                            <div className={single ? "mt-1" : "pl-4.5"}>
+                              <VerificationBadge value={r.verification} />
+                            </div>
+                          </TableCell>
+                          <TableCell className="max-w-72 text-sm whitespace-normal">
+                            <span className="line-clamp-2" title={r.notes}>
+                              {itemText(r.notes) || "—"}
+                            </span>
+                            {lineDetail(r.notes) && <span className="line-clamp-1 text-xs text-muted-foreground">{lineDetail(r.notes)}</span>}
+                          </TableCell>
+                          <TableCell className="text-sm">{RECORD_LABELS[r.record_type]?.label ?? "PO"}</TableCell>
+                          <TableCell className="max-w-40 text-sm whitespace-normal">
+                            {single &&
+                              (r.vendor_id ? (
+                                <Link href={`/vendors/${r.vendor_id}`} className="hover:underline">
+                                  {r.vendor_name || "—"}
+                                </Link>
+                              ) : (
+                                r.vendor_name || "—"
+                              ))}
+                            {r.equipment_id && (
+                              <div>
+                                <Link href={`/equipment/${r.equipment_id}`} className="text-xs text-muted-foreground hover:underline">
+                                  Equipment line
+                                </Link>
+                              </div>
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            <TbeBadge value={r.technical_status ?? null} />
+                          </TableCell>
+                          <TableCell>
+                            <StatusBadge status={r.status} />
+                          </TableCell>
+                          <TableCell className="text-right text-sm tabular-nums">
+                            {r.lead_time_weeks !== null ? `${r.lead_time_weeks} wk` : "—"}
+                            {r.manufacturing_weeks !== null && <div className="text-xs text-muted-foreground">{r.manufacturing_weeks} wk mfg</div>}
+                          </TableCell>
+                          <TableCell className="text-sm">
+                            <OnTime value={r.on_time} />
+                            <div className="text-xs text-muted-foreground tabular-nums">
+                              {[r.promised_date && `due ${dateInput(r.promised_date)}`, r.delivered_date && `got ${dateInput(r.delivered_date)}`].filter(Boolean).join(" · ")}
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-right text-sm tabular-nums">
+                            {r.commercial_hidden ? (
+                              <span className="text-muted-foreground">Hidden</span>
+                            ) : r.amount !== null ? (
+                              `${Number(r.amount).toLocaleString(undefined, { maximumFractionDigits: 2 })} ${r.currency ?? ""}`
+                            ) : (
+                              "—"
+                            )}
+                          </TableCell>
+                          <TableCell className="text-right text-sm tabular-nums">{r.performance_rating ? `${r.performance_rating}/5` : "—"}</TableCell>
+                          {canManage && (
+                            <TableCell className="text-right whitespace-nowrap">
+                              <Button size="xs" variant="ghost" aria-label={`Edit PO ${r.po_number} line`} onClick={() => setEditing({ record: r })}>
+                                <Pencil />
+                              </Button>
+                              <Button size="xs" variant="ghost" aria-label={`Delete PO ${r.po_number} line`} onClick={() => setDeleting(r)}>
+                                <Trash2 />
+                              </Button>
+                            </TableCell>
+                          )}
+                        </TableRow>
+                      ))}
+                    {expanded && o.line_count > o.lines.length && (
+                      <TableRow>
+                        <TableCell colSpan={11} className="pl-8 text-xs text-muted-foreground">
+                          Showing the first {o.lines.length} of {o.line_count} lines. Search within this PO to narrow them down.
+                        </TableCell>
+                      </TableRow>
                     )}
-                  </TableCell>
-                  <TableCell>
-                    <TbeBadge value={r.technical_status ?? null} />
-                  </TableCell>
-                  <TableCell>
-                    <StatusBadge status={r.status} />
-                  </TableCell>
-                  <TableCell className="text-right text-sm tabular-nums">
-                    {r.lead_time_weeks !== null ? `${r.lead_time_weeks} wk` : "—"}
-                    {r.manufacturing_weeks !== null && <div className="text-xs text-muted-foreground">{r.manufacturing_weeks} wk mfg</div>}
-                  </TableCell>
-                  <TableCell className="text-sm">
-                    <OnTime value={r.on_time} />
-                    <div className="text-xs text-muted-foreground tabular-nums">
-                      {[r.promised_date && `due ${dateInput(r.promised_date)}`, r.delivered_date && `got ${dateInput(r.delivered_date)}`].filter(Boolean).join(" · ")}
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-right text-sm tabular-nums">
-                    {r.commercial_hidden ? (
-                      <span className="text-muted-foreground">Hidden</span>
-                    ) : r.amount !== null ? (
-                      `${Number(r.amount).toLocaleString(undefined, { maximumFractionDigits: 2 })} ${r.currency ?? ""}`
-                    ) : (
-                      "—"
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right text-sm tabular-nums">{r.performance_rating ? `${r.performance_rating}/5` : "—"}</TableCell>
-                  {canManage && (
-                    <TableCell className="text-right whitespace-nowrap">
-                      <Button size="xs" variant="ghost" aria-label={`Edit PO ${r.po_number}`} onClick={() => setEditing({ record: r })}>
-                        <Pencil />
-                      </Button>
-                      <Button size="xs" variant="ghost" aria-label={`Delete PO ${r.po_number}`} onClick={() => setDeleting(r)}>
-                        <Trash2 />
-                      </Button>
-                    </TableCell>
-                  )}
-                </TableRow>
-              ))}
+                  </Fragment>
+                );
+              })}
             </TableBody>
           </Table>
         </div>

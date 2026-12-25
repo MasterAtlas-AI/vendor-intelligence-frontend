@@ -19,7 +19,7 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api/client";
-import type { ChatAction, ChatMessage, ChatResponse, CitedVendor, Conversation, ConversationDetail, DiscoveryAccepted, DocumentMatch, WebSource, HistoryMatch, CodeMatch } from "@/lib/api/types";
+import type { ChatAction, ChatMessage, ChatResponse, CitedVendor, CodeMatch, Conversation, ConversationDetail, DiscoveryAccepted, DocumentMatch, HistoryMatch, PurchaseMatch, WebSource } from "@/lib/api/types";
 import { P, useCan } from "@/lib/auth/permissions";
 import { errorMessage } from "@/lib/validation";
 import { countryName } from "@/lib/vendors";
@@ -47,6 +47,11 @@ function hostname(url: string): string {
 
 /** Answer text with [V1] citations linked to the cited vendors, [W1] citations linked to the web pages found,
  *  and "- " lines as a list. */
+/** A PO line in its project's Procurement tab, searched for its PO number. */
+function poHref(p: PurchaseMatch): string {
+  return `/projects/${p.project_id}?tab=procurement&q=${encodeURIComponent(p.po_number)}`;
+}
+
 function AnswerText({
   text,
   vendors,
@@ -54,6 +59,7 @@ function AnswerText({
   history = [],
   documents = [],
   codes = [],
+  purchases = [],
 }: {
   text: string;
   vendors: CitedVendor[];
@@ -61,16 +67,30 @@ function AnswerText({
   history?: HistoryMatch[];
   documents?: DocumentMatch[];
   codes?: CodeMatch[];
+  purchases?: PurchaseMatch[];
 }) {
   const byRef = Object.fromEntries(vendors.map((v) => [v.ref, v]));
   const pages = Object.fromEntries(web.map((w) => [w.ref, w]));
   const lines = Object.fromEntries(history.map((h) => [h.ref, h]));
   const docs = Object.fromEntries(documents.map((d) => [d.ref, d]));
   const sap = Object.fromEntries(codes.map((c) => [c.ref, c]));
+  const pos = Object.fromEntries(purchases.map((p) => [p.ref, p]));
   const inline = (line: string) =>
-    line.split(/(\[[VWHDM]\d{1,2}\])/g).map((part, i) => {
-      const ref = /^\[([VWHDM]\d{1,2})\]$/.exec(part)?.[1];
+    line.split(/(\[[VWHDMP]\d{1,2}\])/g).map((part, i) => {
+      const ref = /^\[([VWHDMP]\d{1,2})\]$/.exec(part)?.[1];
       if (!ref) return <Fragment key={i}>{part}</Fragment>;
+      const po = pos[ref];
+      if (po)
+        return (
+          <Link
+            key={i}
+            href={poHref(po)}
+            title={`PO ${po.po_number} · ${po.vendor_name} · ${po.project_name}`}
+            className="mx-0.5 rounded bg-orange-500/15 px-1 text-xs font-medium text-orange-800 hover:underline dark:text-orange-300"
+          >
+            {ref}
+          </Link>
+        );
       const code = sap[ref];
       if (code)
         return (
@@ -284,7 +304,7 @@ function Reply({
   return (
     <div className="grid gap-3">
       <Steps reply={reply} />
-      <AnswerText text={reply.answer} vendors={reply.vendors} web={reply.web_sources ?? []} history={reply.history_matches ?? []} documents={reply.document_matches ?? []} codes={reply.material_codes ?? []} />
+      <AnswerText text={reply.answer} vendors={reply.vendors} web={reply.web_sources ?? []} history={reply.history_matches ?? []} documents={reply.document_matches ?? []} codes={reply.material_codes ?? []} purchases={reply.purchase_matches ?? []} />
       <Actions actions={reply.actions ?? []} />
       {reply.vendors.length > 0 && (
         <div className="grid gap-1.5 rounded-md border p-3 text-sm">
@@ -346,6 +366,42 @@ function Reply({
               <VerificationBadge value={h.verification} />
             </div>
           ))}
+        </div>
+      )}
+      {(reply.purchase_matches ?? []).length > 0 && (
+        <div className="grid gap-1.5 rounded-md border border-orange-500/30 p-3 text-sm">
+          <span className="text-xs font-medium text-muted-foreground">
+            From your purchase orders: {reply.purchase_lines ?? 0} line{reply.purchase_lines === 1 ? "" : "s"} on {reply.purchase_orders ?? 0} PO
+            {reply.purchase_orders === 1 ? "" : "s"} (your organization&apos;s own records)
+          </span>
+          {(reply.purchase_matches ?? []).map((p) => (
+            <div key={p.ref} className="flex min-w-0 flex-wrap items-center gap-2">
+              <span className="shrink-0 rounded bg-orange-500/15 px-1 text-xs font-medium text-orange-800 dark:text-orange-300">{p.ref}</span>
+              <Link href={poHref(p)} className="font-mono text-xs font-medium hover:underline">
+                PO {p.po_number}
+              </Link>
+              <span className="min-w-0">{p.item || "—"}</span>
+              <span className="text-xs text-muted-foreground">
+                {[
+                  p.vendor_id ? null : p.vendor_name,
+                  p.po_date,
+                  p.project_name,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+              {p.vendor_id && (
+                <Link href={`/vendors/${p.vendor_id}`} className="text-xs text-muted-foreground hover:underline">
+                  {p.vendor_name}
+                </Link>
+              )}
+            </div>
+          ))}
+          {(reply.purchase_lines ?? 0) > (reply.purchase_matches ?? []).length && (
+            <span className="text-xs text-muted-foreground">
+              Showing the newest {(reply.purchase_matches ?? []).length}; open a PO to see the rest in the project&apos;s Procurement tab.
+            </span>
+          )}
         </div>
       )}
       {(reply.material_codes ?? []).length > 0 && (

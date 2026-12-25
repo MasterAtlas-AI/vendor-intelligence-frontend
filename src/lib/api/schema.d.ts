@@ -2052,6 +2052,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/procurement-records/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Page Procurement Orders
+         * @description Purchase orders a page at a time, each with its matching lines (one row per PO, not per line).
+         */
+        get: operations["page_procurement_orders_api_v1_procurement_records_orders_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/procurement-records/page": {
         parameters: {
             query?: never;
@@ -3659,6 +3679,18 @@ export interface components {
             history_matches?: components["schemas"]["HistoryMatch"][];
             /** Document Matches */
             document_matches?: components["schemas"]["DocumentMatch"][];
+            /** Purchase Matches */
+            purchase_matches?: components["schemas"]["PurchaseMatch"][];
+            /**
+             * Purchase Lines
+             * @default 0
+             */
+            purchase_lines: number;
+            /**
+             * Purchase Orders
+             * @default 0
+             */
+            purchase_orders: number;
             /** Material Codes */
             material_codes?: components["schemas"]["CodeMatch"][];
         };
@@ -5778,6 +5810,41 @@ export interface components {
             /** High */
             high: string;
         };
+        /**
+         * ProcurementOrder
+         * @description One purchase order with its lines (a SAP PO has a line per item): the lines matching the search, in line
+         *     order. A record without a PO number is an order of its own.
+         */
+        ProcurementOrder: {
+            /** Key */
+            key: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** Po Number */
+            po_number: string;
+            /** Po Date */
+            po_date: string | null;
+            /** Vendor Id */
+            vendor_id: string | null;
+            /** Vendor Name */
+            vendor_name: string;
+            /** Line Count */
+            line_count: number;
+            /** Lines */
+            lines: components["schemas"]["ProcurementRead"][];
+        };
+        /** ProcurementOrderPage */
+        ProcurementOrderPage: {
+            /** Items */
+            items: components["schemas"]["ProcurementOrder"][];
+            /** Total */
+            total: number;
+            /** Total Lines */
+            total_lines: number;
+        };
         /** ProcurementPage */
         ProcurementPage: {
             /** Items */
@@ -6385,6 +6452,38 @@ export interface components {
             decided_at: string | null;
             /** Version */
             version: number;
+        };
+        /**
+         * PurchaseMatch
+         * @description One of the organization's own purchase order lines matching the question ("what did we buy from Hawa").
+         */
+        PurchaseMatch: {
+            /** Ref */
+            ref: string;
+            /**
+             * Record Id
+             * Format: uuid
+             */
+            record_id: string;
+            /**
+             * Project Id
+             * Format: uuid
+             */
+            project_id: string;
+            /** Project Name */
+            project_name: string;
+            /** Po Number */
+            po_number: string;
+            /** Po Date */
+            po_date: string | null;
+            /** Vendor Id */
+            vendor_id: string | null;
+            /** Vendor Name */
+            vendor_name: string;
+            /** Item */
+            item: string;
+            /** Equipment Id */
+            equipment_id: string | null;
         };
         /** QualityDashboard */
         QualityDashboard: {
@@ -7215,6 +7314,11 @@ export interface components {
              * @default 0
              */
             our_equipment: number;
+            /**
+             * Our Po Lines
+             * @default 0
+             */
+            our_po_lines: number;
             /** Flags */
             flags: string[];
             /**
@@ -7923,6 +8027,11 @@ export interface components {
             categories: string[];
             /** Purchase Orders */
             purchase_orders: number;
+            /**
+             * Purchase Order Lines
+             * @default 0
+             */
+            purchase_order_lines: number;
             /**
              * Quotations
              * @default 0
@@ -12909,6 +13018,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProcurementRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    page_procurement_orders_api_v1_procurement_records_orders_get: {
+        parameters: {
+            query?: {
+                project_id?: string | null;
+                vendor_id?: string | null;
+                q?: string;
+                with_equipment?: boolean;
+                limit?: number;
+                offset?: number;
+            };
+            header?: {
+                authorization?: string | null;
+                "x-api-key"?: string | null;
+                "x-act-as-tenant"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcurementOrderPage"];
                 };
             };
             /** @description Validation Error */

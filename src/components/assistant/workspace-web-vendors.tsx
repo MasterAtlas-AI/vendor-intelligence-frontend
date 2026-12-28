@@ -2,6 +2,7 @@
 
 import { Download, ExternalLink, Sparkles } from "lucide-react";
 import Link from "next/link";
+import { Fragment } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { WebVendor } from "@/lib/api/types";
@@ -20,10 +21,10 @@ const host = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\
 
 function csv(rows: WebVendor[]): string {
   const cell = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const head = ["Supplier", "Type", "Country", "Supplies", "Match", "Website", "Source page", "In knowledge base"];
+  const head = ["Supplier", "Type", "Country", "Site in the country asked for", "Supplies", "Match", "Website", "Source page", "In knowledge base"];
   return [
     head.map(cell).join(","),
-    ...rows.map((w) => [w.name, w.vendor_type ?? "", countryName(w.country), w.supplies, FIT[w.fit].label, w.website ?? "", w.source.url, w.known_vendor_name ?? ""].map(cell).join(",")),
+    ...rows.map((w) => [w.name, w.vendor_type ?? "", countryName(w.country), w.present_in ?? "", w.supplies, FIT[w.fit].label, w.website ?? "", w.source.url, w.known_vendor_name ?? ""].map(cell).join(",")),
   ].join("\n");
 }
 
@@ -73,8 +74,16 @@ export function WebVendorsPanel({ vendors }: { vendors: WebVendor[] }) {
             </tr>
           </thead>
           <tbody>
-            {vendors.map((w) => (
-              <tr key={`${w.name}-${w.source.url}`} className="border-t align-top">
+            {vendors.map((w, i) => (
+              <Fragment key={`${w.name}-${w.source.url}`}>
+              {w.present_in && !vendors[i - 1]?.present_in && (
+                <tr className="border-t">
+                  <td colSpan={5} className="bg-amber-500/10 p-2 text-xs font-medium">
+                    Global makers headquartered elsewhere, with a factory or office in the country you asked for ({vendors.filter((v) => v.present_in).length})
+                  </td>
+                </tr>
+              )}
+              <tr className="border-t align-top">
                 <td className="p-2">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span className="font-medium">{w.name}</span>
@@ -89,6 +98,11 @@ export function WebVendorsPanel({ vendors }: { vendors: WebVendor[] }) {
                       </a>
                     )}
                   </div>
+                  {w.present_in && (
+                    <div className="mt-0.5 inline-block rounded bg-amber-100 px-1.5 py-0.5 text-[11px] text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                      {w.present_in}
+                    </div>
+                  )}
                 </td>
                 <td className="p-2 text-sm">{w.supplies || <span className="text-muted-foreground">—</span>}</td>
                 <td className="p-2">
@@ -113,6 +127,7 @@ export function WebVendorsPanel({ vendors }: { vendors: WebVendor[] }) {
                   )}
                 </td>
               </tr>
+              </Fragment>
             ))}
           </tbody>
         </table>

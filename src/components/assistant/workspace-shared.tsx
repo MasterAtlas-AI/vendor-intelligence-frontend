@@ -44,8 +44,15 @@ export function rank(rows: ShortlistRow[], weights: Weights): Ranked[] {
   const dims = activeDims(rows);
   return rows
     .map((r) => ({ ...r, score: score(r, weights, dims), rank: 0 }))
-    // Vendors whose record shows everything asked for rank above partial matches, then by score.
-    .sort((a, b) => Number(b.meets_requirements !== false) - Number(a.meets_requirements !== false) || b.score - a.score || a.name.localeCompare(b.name))
+    // Vendors whose record shows everything asked for rank above partial matches; within each, those based in the
+    // country asked for come before global makers that only have a site there; then by score.
+    .sort(
+      (a, b) =>
+        Number(b.meets_requirements !== false) - Number(a.meets_requirements !== false) ||
+        Number(!!a.present_in) - Number(!!b.present_in) ||
+        b.score - a.score ||
+        a.name.localeCompare(b.name),
+    )
     .map((r, i) => ({ ...r, rank: i + 1 }));
 }
 

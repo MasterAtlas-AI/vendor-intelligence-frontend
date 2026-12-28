@@ -278,6 +278,7 @@ export default function SearchPage() {
     technically_accepted_by_us: acceptedByUs,
     factory_countries: splitList(factoryIn),
     support_countries: splitList(supportIn),
+    countries_with_sites: false,
   };
   function submit(q = query) {
     if (!q.trim()) return;

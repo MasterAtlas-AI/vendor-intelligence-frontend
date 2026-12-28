@@ -15754,6 +15754,25 @@
         "operationId": "chat_api_v1_assistant_chat_post",
         "parameters": [
           {
+            "name": "X-On-Behalf-Of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "API keys only: the calling app's own user (e.g. their email). Their chats are saved and listed for them alone; without it an API key keeps no chat history.",
+              "title": "X-On-Behalf-Of"
+            },
+            "description": "API keys only: the calling app's own user (e.g. their email). Their chats are saved and listed for them alone; without it an API key keeps no chat history."
+          },
+          {
             "name": "authorization",
             "in": "header",
             "required": false,
@@ -15859,6 +15878,25 @@
             }
           },
           {
+            "name": "X-On-Behalf-Of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "API keys only: the calling app's own user (e.g. their email). Their chats are saved and listed for them alone; without it an API key keeps no chat history.",
+              "title": "X-On-Behalf-Of"
+            },
+            "description": "API keys only: the calling app's own user (e.g. their email). Their chats are saved and listed for them alone; without it an API key keeps no chat history."
+          },
+          {
             "name": "authorization",
             "in": "header",
             "required": false,
@@ -15955,6 +15993,25 @@
             }
           },
           {
+            "name": "X-On-Behalf-Of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "API keys only: the calling app's own user (e.g. their email). Their chats are saved and listed for them alone; without it an API key keeps no chat history.",
+              "title": "X-On-Behalf-Of"
+            },
+            "description": "API keys only: the calling app's own user (e.g. their email). Their chats are saved and listed for them alone; without it an API key keeps no chat history."
+          },
+          {
             "name": "authorization",
             "in": "header",
             "required": false,
@@ -16043,6 +16100,25 @@
               "format": "uuid",
               "title": "Conversation Id"
             }
+          },
+          {
+            "name": "X-On-Behalf-Of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "API keys only: the calling app's own user (e.g. their email). Their chats are saved and listed for them alone; without it an API key keeps no chat history.",
+              "title": "X-On-Behalf-Of"
+            },
+            "description": "API keys only: the calling app's own user (e.g. their email). Their chats are saved and listed for them alone; without it an API key keeps no chat history."
           },
           {
             "name": "authorization",
@@ -16143,6 +16219,25 @@
               "format": "uuid",
               "title": "Conversation Id"
             }
+          },
+          {
+            "name": "X-On-Behalf-Of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "API keys only: the calling app's own user (e.g. their email). Their chats are saved and listed for them alone; without it an API key keeps no chat history.",
+              "title": "X-On-Behalf-Of"
+            },
+            "description": "API keys only: the calling app's own user (e.g. their email). Their chats are saved and listed for them alone; without it an API key keeps no chat history."
           },
           {
             "name": "authorization",
@@ -21825,6 +21920,17 @@
             },
             "type": "array",
             "title": "Sources"
+          },
+          "present_in": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Present In"
           }
         },
         "type": "object",
@@ -31877,6 +31983,11 @@
             "type": "array",
             "maxItems": 20,
             "title": "Support Countries"
+          },
+          "countries_with_sites": {
+            "type": "boolean",
+            "title": "Countries With Sites",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -32410,6 +32521,24 @@
             },
             "type": "array",
             "title": "Missing"
+          },
+          "web_findings": {
+            "items": {
+              "$ref": "#/components/schemas/WebFinding"
+            },
+            "type": "array",
+            "title": "Web Findings"
+          },
+          "present_in": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Present In"
           }
         },
         "type": "object",
@@ -34643,6 +34772,30 @@
         ],
         "title": "VendorSummary"
       },
+      "WebFinding": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "supplies": {
+            "type": "string",
+            "title": "Supplies",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "url"
+        ],
+        "title": "WebFinding",
+        "description": "A page the web search returned for a vendor already on the shortlist, with what it shows the vendor offers."
+      },
       "WebSource": {
         "properties": {
           "ref": {
@@ -34746,6 +34899,17 @@
               }
             ],
             "title": "Known Vendor Name"
+          },
+          "present_in": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Present In"
           }
         },
         "type": "object",

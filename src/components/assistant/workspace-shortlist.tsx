@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ChevronRight, Download, FileText, FolderPlus, RotateCcw } from "lucide-react";
+import { ChevronRight, Download, FileText, FolderPlus, Globe, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -289,6 +289,24 @@ export function ShortlistTab({
                   <td className="p-2">
                     <div className="font-medium">{r.name}</div>
                     <div className="text-xs text-muted-foreground">{[countryName(r.country), r.city].filter((x) => x && x !== "—").join(" · ")}</div>
+                    {r.present_in && (
+                      <div className="mt-0.5 inline-block rounded bg-amber-100 px-1.5 py-0.5 text-[11px] text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                        Global maker · {r.present_in}
+                      </div>
+                    )}
+                    {(r.web_findings ?? []).slice(0, 2).map((f) => (
+                      <a
+                        key={f.url}
+                        href={f.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        title={f.title}
+                        className="mt-0.5 flex max-w-72 items-center gap-1 text-[11px] text-primary hover:underline"
+                      >
+                        <Globe className="size-3 shrink-0" />
+                        <span className="truncate">On the web: {f.supplies || f.title} · {f.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "")}</span>
+                      </a>
+                    ))}
                   </td>
                   <td className="p-2">
                     <div className="text-sm">
@@ -387,6 +405,24 @@ export function ShortlistTab({
                           <td className="p-2">
                             <div className="font-medium">{r.name}</div>
                             <div className="text-xs text-muted-foreground">{[countryName(r.country), r.city].filter((x) => x && x !== "—").join(" · ")}</div>
+                    {r.present_in && (
+                      <div className="mt-0.5 inline-block rounded bg-amber-100 px-1.5 py-0.5 text-[11px] text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                        Global maker · {r.present_in}
+                      </div>
+                    )}
+                    {(r.web_findings ?? []).slice(0, 2).map((f) => (
+                      <a
+                        key={f.url}
+                        href={f.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        title={f.title}
+                        className="mt-0.5 flex max-w-72 items-center gap-1 text-[11px] text-primary hover:underline"
+                      >
+                        <Globe className="size-3 shrink-0" />
+                        <span className="truncate">On the web: {f.supplies || f.title} · {f.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/.*$/, "")}</span>
+                      </a>
+                    ))}
                           </td>
                           <td className="p-2">
                             <div className="text-sm">

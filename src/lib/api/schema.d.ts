@@ -3731,6 +3731,8 @@ export interface components {
             avl_status: string | null;
             /** Sources */
             sources?: string[];
+            /** Present In */
+            present_in?: string | null;
         };
         /**
          * CodeMatch
@@ -7137,6 +7139,11 @@ export interface components {
             factory_countries?: string[];
             /** Support Countries */
             support_countries?: string[];
+            /**
+             * Countries With Sites
+             * @default false
+             */
+            countries_with_sites: boolean;
         };
         /** SearchHistoryRead */
         SearchHistoryRead: {
@@ -7348,6 +7355,10 @@ export interface components {
             meets_requirements: boolean;
             /** Missing */
             missing?: string[];
+            /** Web Findings */
+            web_findings?: components["schemas"]["WebFinding"][];
+            /** Present In */
+            present_in?: string | null;
         };
         /** SimilarMatch */
         SimilarMatch: {
@@ -8134,6 +8145,21 @@ export interface components {
             tenant?: components["schemas"]["TenantOverlayRead"] | null;
         };
         /**
+         * WebFinding
+         * @description A page the web search returned for a vendor already on the shortlist, with what it shows the vendor offers.
+         */
+        WebFinding: {
+            /** Title */
+            title: string;
+            /** Url */
+            url: string;
+            /**
+             * Supplies
+             * @default
+             */
+            supplies: string;
+        };
+        /**
          * WebSource
          * @description A web page the answer cites as [W1], [W2]: found by the AI's web search, not verified like knowledge-base facts.
          */
@@ -8175,6 +8201,8 @@ export interface components {
             known_vendor_id?: string | null;
             /** Known Vendor Name */
             known_vendor_name?: string | null;
+            /** Present In */
+            present_in?: string | null;
         };
         /**
          * WebsiteResolution
@@ -13840,6 +13868,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                /** @description API keys only: the calling app's own user (e.g. their email). Their chats are saved and listed for them alone; without it an API key keeps no chat history. */
+                "X-On-Behalf-Of"?: string | null;
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
@@ -13879,6 +13909,8 @@ export interface operations {
                 limit?: number;
             };
             header?: {
+                /** @description API keys only: the calling app's own user (e.g. their email). Their chats are saved and listed for them alone; without it an API key keeps no chat history. */
+                "X-On-Behalf-Of"?: string | null;
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
@@ -13912,6 +13944,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                /** @description API keys only: the calling app's own user (e.g. their email). Their chats are saved and listed for them alone; without it an API key keeps no chat history. */
+                "X-On-Behalf-Of"?: string | null;
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
@@ -13947,6 +13981,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                /** @description API keys only: the calling app's own user (e.g. their email). Their chats are saved and listed for them alone; without it an API key keeps no chat history. */
+                "X-On-Behalf-Of"?: string | null;
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
@@ -13980,6 +14016,8 @@ export interface operations {
         parameters: {
             query?: never;
             header?: {
+                /** @description API keys only: the calling app's own user (e.g. their email). Their chats are saved and listed for them alone; without it an API key keeps no chat history. */
+                "X-On-Behalf-Of"?: string | null;
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;

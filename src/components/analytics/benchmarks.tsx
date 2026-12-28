@@ -3,9 +3,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { Loading } from "@/components/loading";
 import { FilterSelect } from "@/components/filter-select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -48,7 +48,7 @@ export function BenchmarksPanel() {
         />
       </CardHeader>
       <CardContent>
-        {data.isPending && <Skeleton className="h-24" />}
+        {data.isPending && <Loading />}
         {data.isError && <p className="text-sm text-destructive">{errorMessage(data.error)}</p>}
         {d && d.rows.length === 0 && (
           <p className="py-6 text-center text-sm text-muted-foreground">No procurement records yet. Add POs or quotations on a project&apos;s Procurement tab, or import them with a MEL.</p>

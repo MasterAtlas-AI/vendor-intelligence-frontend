@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { FormField } from "@/components/form-field";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +15,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDebounced } from "@/hooks/use-debounced";
 import { api } from "@/lib/api/client";
@@ -276,7 +276,7 @@ export function PdfStep({ upload, onStarted }: { upload: UploadRead; onStarted: 
           </Button>
         </CardHeader>
         <CardContent>
-          {preview.isPending && <Skeleton className="h-40" />}
+          {preview.isPending && <Loading />}
           {preview.isError && <p className="text-sm text-destructive">{errorMessage(preview.error)}</p>}
           {preview.data && (
             <CandidateList

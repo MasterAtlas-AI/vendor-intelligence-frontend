@@ -6,12 +6,12 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { PageHeader } from "@/components/page-header";
 import { ProgressBar } from "@/components/progress-bar";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { TERMINAL_JOB_STATUSES, useLiveJob } from "@/hooks/use-live-job";
 import { api } from "@/lib/api/client";
 import type { JobRead } from "@/lib/api/types";
@@ -34,7 +34,7 @@ export default function JobDetailPage() {
     onError: (e) => toast.error(errorMessage(e)),
   });
 
-  if (job.isPending) return <Skeleton className="h-64" />;
+  if (job.isPending) return <Loading />;
   if (job.isError || !job.data) {
     return <p className="text-sm text-muted-foreground">{errorMessage(job.error)}</p>;
   }

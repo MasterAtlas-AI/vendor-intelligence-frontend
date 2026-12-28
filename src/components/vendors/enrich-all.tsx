@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -90,7 +91,7 @@ function StartDialog({ open, onOpenChange, onStarted }: { open: boolean; onOpenC
             parallel, each starting as soon as the last one finishes. Answers that pass the checks wait in Approvals; nothing changes without a curator.
           </DialogDescription>
         </DialogHeader>
-        {plan.isPending && <Skeleton className="h-40" />}
+        {plan.isPending && <Loading />}
         {plan.isError && <p className="text-sm text-destructive">{errorMessage(plan.error)}</p>}
         {p && (
           <div className="grid gap-4">

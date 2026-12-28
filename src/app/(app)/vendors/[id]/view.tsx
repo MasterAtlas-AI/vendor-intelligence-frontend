@@ -7,13 +7,13 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { OurHistory } from "@/components/vendors/our-history";
 import { OverlayDialog } from "@/components/vendors/overlay-dialog";
 import { LookupResults, ResearchResults } from "@/components/quality/ai-fill";
@@ -122,7 +122,7 @@ export default function VendorDetailPage() {
     queryFn: () => api<VendorDetail>(`/vendors/${id}`),
   });
 
-  if (vendor.isPending) return <Skeleton className="h-64" />;
+  if (vendor.isPending) return <Loading />;
   if (vendor.isError) return <p className="text-sm text-muted-foreground">{errorMessage(vendor.error)}</p>;
   const v = vendor.data;
   const hq = [v.hq_city, v.hq_country && countryName(v.hq_country)].filter(Boolean).join(", ");

@@ -2,6 +2,7 @@
 
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Search, X } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -57,7 +58,9 @@ export function VendorSearch({ mine = false, aiFill = false, paged = false }: { 
   const user = useAuth((s) => s.user);
   const actAs = useAuth((s) => s.actAs);
   const hasTenant = Boolean(user?.tenant || actAs);
-  const [filters, setFilters] = useState<Filters>(EMPTY);
+  const params = useSearchParams();
+  // Opened from a category ("38 vendors in the knowledge base"): start filtered to it.
+  const [filters, setFilters] = useState<Filters>(() => ({ ...EMPTY, equipment_category: params.get("equipment_category") ?? "" }));
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const q = useDebounced(filters.q.trim(), 300);
   const country = useDebounced(filters.country.trim(), 300);

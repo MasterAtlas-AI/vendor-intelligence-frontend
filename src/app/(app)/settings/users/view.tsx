@@ -8,6 +8,7 @@ import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { Loading } from "@/components/loading";
 import { ChoiceList } from "@/components/choice-list";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { FilterSelect } from "@/components/filter-select";
@@ -25,7 +26,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useDebounced } from "@/hooks/use-debounced";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api/client";
@@ -144,7 +144,7 @@ function InviteDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o:
           </FormField>
           <FormField id="invite-roles" label="Roles" error={form.formState.errors.roles?.message}>
             {roles.isPending ? (
-              <Skeleton className="h-24" />
+              <Loading />
             ) : (
               <Controller
                 control={form.control}
@@ -307,7 +307,7 @@ export default function UsersPage() {
               Array.from({ length: 3 }, (_, i) => (
                 <TableRow key={i}>
                   <TableCell colSpan={6}>
-                    <Skeleton className="h-6" />
+                    <Loading />
                   </TableCell>
                 </TableRow>
               ))}

@@ -5,6 +5,7 @@ import { Ban, Copy, KeyRound, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { ChoiceList } from "@/components/choice-list";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { FormField } from "@/components/form-field";
@@ -15,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { DatePicker, localDay } from "@/components/ui/date-picker";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api/client";
 import type { ApiKeyCreated, ApiKeyRead } from "@/lib/api/types";
@@ -272,7 +272,7 @@ export default function ApiKeysPage() {
               {keys.isPending && (
                 <TableRow>
                   <TableCell colSpan={8}>
-                    <Skeleton className="h-6" />
+                    <Loading />
                   </TableCell>
                 </TableRow>
               )}

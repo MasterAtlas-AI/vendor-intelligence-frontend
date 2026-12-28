@@ -5,13 +5,13 @@ import { Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 
+import { Loading } from "@/components/loading";
 import { FilterSelect } from "@/components/filter-select";
 import { NoAccess, PageHeader } from "@/components/page-header";
 import { Pager } from "@/components/pager";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useDebounced } from "@/hooks/use-debounced";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -117,7 +117,7 @@ export default function MaterialCodesPage() {
     <>
       <PageHeader
         title="Material codes"
-        description={`Your organization's SAP material and service codes${summary.data ? ` (${summary.data.total.toLocaleString()})` : ""}, each with its material group and equipment category. Search by code, the start of a code, or words.`}
+        description={`Your organization's SAP material and service codes${summary.data ? ` (${summary.data.total.toLocaleString()})` : ""}, each with its material group and its equipment or service category. Search by code, the start of a code, or words.`}
       />
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <div className="relative w-full max-w-md">
@@ -136,7 +136,7 @@ export default function MaterialCodesPage() {
 
       {results.isError && <p className="text-sm text-destructive">{errorMessage(results.error)}</p>}
       {results.isPending ? (
-        <Skeleton className="h-96" />
+        <Loading />
       ) : data && data.total === 0 ? (
         <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
           {summary.data?.total ? "No codes match." : "No material codes have been loaded for your organization yet."}
@@ -152,7 +152,7 @@ export default function MaterialCodesPage() {
                     <th className="p-2">Short text</th>
                     <th className="p-2">Material group</th>
                     <th className="p-2">Specification</th>
-                    <th className="p-2">Equipment category</th>
+                    <th className="p-2">Equipment / service category</th>
                     <th className="p-2">UoM</th>
                   </tr>
                 </thead>
@@ -182,7 +182,17 @@ export default function MaterialCodesPage() {
                           .filter(Boolean)
                           .join(" · ") || "—"}
                       </td>
-                      <td className="p-2 text-xs">{c.category_name ?? <span className="text-muted-foreground">—</span>}</td>
+                      <td className="p-2 text-xs">
+                        {c.kind === "service" ? (
+                          c.service_category_name ? (
+                            <span title="Service category">{c.service_category_name}</span>
+                          ) : (
+                            <span className="text-muted-foreground">—</span>
+                          )
+                        ) : (
+                          c.category_name ?? <span className="text-muted-foreground">—</span>
+                        )}
+                      </td>
                       <td className="p-2 text-xs">{c.uom || "—"}</td>
                     </tr>
                   ))}
@@ -210,6 +220,7 @@ export default function MaterialCodesPage() {
                     ["Item", open.item],
                     ["Material group", [open.material_group, open.material_group_name !== open.material_group ? open.material_group_name : ""].filter(Boolean).join(" - ")],
                     ["Equipment category", open.category_name ?? ""],
+                    ["Service category", open.service_category_name ?? ""],
                     ["SAP type", open.sap_type],
                     ["Unit of measure", open.uom],
                     ["Long text", open.description],

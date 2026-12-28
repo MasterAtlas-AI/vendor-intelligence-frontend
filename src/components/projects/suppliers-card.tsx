@@ -5,11 +5,11 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
+import { Loading } from "@/components/loading";
 import { Pager } from "@/components/pager";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api/client";
 import type { ProjectSupplier } from "@/lib/api/types";
 import { countryName } from "@/lib/vendors";
@@ -57,7 +57,7 @@ export function SuppliersCard({ projectId }: { projectId: string }) {
             setPage(1);
           }} aria-label="Filter suppliers" />
         {isLoading ? (
-          <Skeleton className="h-40" />
+          <Loading />
         ) : (
           <div className="overflow-hidden rounded-lg border">
             <table className="w-full text-sm">

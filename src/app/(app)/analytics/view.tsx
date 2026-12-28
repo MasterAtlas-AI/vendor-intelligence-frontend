@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { Loading } from "@/components/loading";
 import { BarList, StatTile } from "@/components/analytics/bar-list";
 import { BenchmarksPanel } from "@/components/analytics/benchmarks";
 import { ExportDashboard } from "@/components/analytics/export-dashboard";
@@ -10,7 +11,6 @@ import { HistoryPanels } from "@/components/analytics/history-panels";
 import { TrendsPanel } from "@/components/analytics/trends";
 import { FilterSelect } from "@/components/filter-select";
 import { PageHeader } from "@/components/page-header";
-import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api/client";
 import type { OrganizationAnalytics } from "@/lib/api/types";
 import { P, useCan } from "@/lib/auth/permissions";
@@ -50,7 +50,7 @@ export default function AnalyticsPage() {
           </div>
         }
       />
-      {data.isPending && <Skeleton className="h-64" />}
+      {data.isPending && <Loading />}
       {data.isError && <p className="text-sm text-destructive">{errorMessage(data.error)}</p>}
       {d && (
         <div className="grid gap-4">

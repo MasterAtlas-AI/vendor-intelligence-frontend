@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { NoAccess, PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +23,6 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useCertificationTypes, useEquipmentCategories, useIndustries, useServiceCategories } from "@/hooks/use-taxonomy";
 import { ApiError, api } from "@/lib/api/client";
@@ -157,7 +157,7 @@ function VendorBox({ label, vendor, missing }: { label: string; vendor: VendorDe
     <div className="grid content-start gap-1 rounded-md border p-3 text-sm">
       <span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{label}</span>
       {missing && <span className="text-muted-foreground">No longer available</span>}
-      {!missing && !vendor && <Skeleton className="h-12" />}
+      {!missing && !vendor && <Loading />}
       {vendor && (
         <>
           <Link href={`/vendors/${vendor.id}`} className="font-medium text-primary hover:underline">
@@ -368,7 +368,7 @@ export default function ProposalReviewPage() {
   });
 
   if (!canReview) return <NoAccess what="the approvals queue" />;
-  if (proposal.isPending) return <Skeleton className="h-64" />;
+  if (proposal.isPending) return <Loading />;
   if (proposal.isError) return <p className="text-sm text-muted-foreground">{errorMessage(proposal.error)}</p>;
   const p = proposal.data;
   const pending = p.items.filter((i) => i.status === "pending");

@@ -5,6 +5,7 @@ import { Pencil, Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { CategoryTree, filterTree, flattenTree, useCategoryTree } from "@/components/categories/category-tree";
 import { FormField } from "@/components/form-field";
 import { NoAccess, PageHeader } from "@/components/page-header";
@@ -12,7 +13,6 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { useEquipmentCategories } from "@/hooks/use-taxonomy";
 import { api } from "@/lib/api/client";
@@ -206,7 +206,7 @@ export default function TaxonomyAdminPage() {
           <span className="text-sm text-muted-foreground">{flattenTree(tree.data).length.toLocaleString()} categories</span>
         )}
       </div>
-      {tree.isPending && <Skeleton className="h-64" />}
+      {tree.isPending && <Loading />}
       {tree.isError && <p className="text-sm text-destructive">{errorMessage(tree.error)}</p>}
       {tree.data &&
         (nodes.length === 0 ? (

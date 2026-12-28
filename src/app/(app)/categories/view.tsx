@@ -5,11 +5,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { CategoryTree, filterTree, flattenTree, useCategoryTree } from "@/components/categories/category-tree";
 import { NoAccess, PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import type { CategoryNode } from "@/lib/api/types";
 import { P, useCan } from "@/lib/auth/permissions";
 import { errorMessage } from "@/lib/validation";
@@ -119,7 +119,7 @@ export default function CategoriesPage() {
         />
         {tree.data && <span className="text-sm text-muted-foreground">{total.toLocaleString()} categories</span>}
       </div>
-      {tree.isPending && <Skeleton className="h-64" />}
+      {tree.isPending && <Loading />}
       {tree.isError && <p className="text-sm text-destructive">{errorMessage(tree.error)}</p>}
       {tree.data &&
         (nodes.length === 0 ? (
@@ -136,13 +136,13 @@ export default function CategoriesPage() {
                   n={node.vendor_count}
                   one="vendor in the knowledge base"
                   many="vendors in the knowledge base"
-                  href={`/search?category=${encodeURIComponent(node.code)}`}
+                  href={`/vendors?equipment_category=${encodeURIComponent(node.code)}`}
                 />
                 {canEquipment && (
                   <Count
                     n={node.equipment_count}
-                    one="line in your projects"
-                    many="lines in your projects"
+                    one="equipment in your projects"
+                    many="equipments in your projects"
                     href={`/equipment?category=${encodeURIComponent(node.code)}`}
                   />
                 )}

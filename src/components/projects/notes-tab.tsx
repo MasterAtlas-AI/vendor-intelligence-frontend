@@ -5,6 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { FilterSelect } from "@/components/filter-select";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +13,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { VerificationBadge } from "@/components/verification-badge";
 import { api } from "@/lib/api/client";
@@ -148,7 +148,7 @@ export function ProjectNotes({ projectId }: { projectId: string }) {
       </CardHeader>
       <CardContent className="grid gap-3">
         {adding && <NoteForm projectId={projectId} onDone={() => setAdding(false)} />}
-        {notes.isPending && <Skeleton className="h-16" />}
+        {notes.isPending && <Loading />}
         {notes.isError && <p className="text-sm text-destructive">{errorMessage(notes.error)}</p>}
         {notes.isSuccess && notes.data.length === 0 && (
           <p className="py-6 text-center text-sm text-muted-foreground">{kind ? "No notes of this kind." : "No notes yet."}</p>

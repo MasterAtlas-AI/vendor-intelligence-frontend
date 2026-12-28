@@ -4,9 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { TrendingDown, TrendingUp } from "lucide-react";
 import { useState } from "react";
 
+import { Loading } from "@/components/loading";
 import { FilterSelect } from "@/components/filter-select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -47,7 +47,7 @@ export function TrendsPanel() {
         )}
       </CardHeader>
       <CardContent className="grid gap-4">
-        {data.isPending && <Skeleton className="h-32" />}
+        {data.isPending && <Loading />}
         {data.isError && <p className="text-sm text-destructive">{errorMessage(data.error)}</p>}
         {d && d.categories.length === 0 && (
           <p className="py-6 text-center text-sm text-muted-foreground">

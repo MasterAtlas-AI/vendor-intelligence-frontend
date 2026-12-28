@@ -5,6 +5,7 @@ import { ChevronRight, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { ChoiceList } from "@/components/choice-list";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { FormField } from "@/components/form-field";
@@ -12,7 +13,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { api, ApiError } from "@/lib/api/client";
 import type { PermissionRead, RoleRead } from "@/lib/api/types";
@@ -85,7 +85,7 @@ function RoleDialog({ role, onClose }: { role: RoleRead | null; onClose: () => v
           </FormField>
           <FormField id="role-permissions" label={`Permissions (${chosen.length} chosen)`}>
             {permissions.isPending ? (
-              <Skeleton className="h-40" />
+              <Loading />
             ) : permissions.isError ? (
               <p className="text-sm text-destructive">{errorMessage(permissions.error)}</p>
             ) : (
@@ -213,7 +213,7 @@ export function RolesSection() {
           </Button>
         )}
       </div>
-      {roles.isPending && <Skeleton className="h-40" />}
+      {roles.isPending && <Loading />}
       {roles.isError && <p className="text-sm text-destructive">{errorMessage(roles.error)}</p>}
       {roles.data && (
         <>

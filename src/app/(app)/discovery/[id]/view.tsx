@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { Loading } from "@/components/loading";
 import { LoadMore } from "@/components/load-more";
 import { PageHeader } from "@/components/page-header";
 import { ProgressBar } from "@/components/progress-bar";
@@ -13,7 +14,6 @@ import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TERMINAL_JOB_STATUSES, useLiveJob } from "@/hooks/use-live-job";
 import { api } from "@/lib/api/client";
@@ -141,7 +141,7 @@ function Results({ jobId }: { jobId: string }) {
               {rows.isPending && (
                 <TableRow>
                   <TableCell colSpan={4}>
-                    <Skeleton className="h-6" />
+                    <Loading />
                   </TableCell>
                 </TableRow>
               )}
@@ -228,7 +228,7 @@ export default function DiscoveryRunPage() {
     }
   }, [finished, queryClient]);
 
-  if (job.isPending) return <Skeleton className="h-64" />;
+  if (job.isPending) return <Loading />;
   if (job.isError) return <p className="text-sm text-muted-foreground">{errorMessage(job.error)}</p>;
   const j = job.data;
   const vendorId = typeof j.input.vendor_id === "string" ? j.input.vendor_id : null;

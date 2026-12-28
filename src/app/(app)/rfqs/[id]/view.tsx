@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { PageHeader } from "@/components/page-header";
 import { ReportButton } from "@/components/reports/report-button";
@@ -16,7 +17,6 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ApiError, api } from "@/lib/api/client";
 import type { Rfq, RfqVendor } from "@/lib/api/types";
@@ -133,7 +133,7 @@ export default function RfqPage() {
     onError,
   });
 
-  if (rfq.isPending) return <Skeleton className="h-64" />;
+  if (rfq.isPending) return <Loading />;
   if (rfq.isError) return <p className="text-sm text-muted-foreground">{errorMessage(rfq.error)}</p>;
   const r = rfq.data;
   const rows = vendors.data ?? [];
@@ -206,7 +206,7 @@ export default function RfqPage() {
                   {vendors.isPending && (
                     <TableRow>
                       <TableCell colSpan={6}>
-                        <Skeleton className="h-6" />
+                        <Loading />
                       </TableCell>
                     </TableRow>
                   )}

@@ -4,11 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
+import { Loading } from "@/components/loading";
 import { DepartmentView } from "@/components/dashboard/department-view";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api/client";
 import type { CursorPage, JobRead, TenantRead } from "@/lib/api/types";
 import { P, useCan } from "@/lib/auth/permissions";
@@ -69,7 +69,7 @@ export default function DashboardPage() {
             <CardDescription>Long-running work such as imports and AI discovery</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-2 text-sm">
-            {jobs.isPending && <Skeleton className="h-16" />}
+            {jobs.isPending && <Loading />}
             {jobs.data?.items.length === 0 && <p className="text-muted-foreground">No jobs yet.</p>}
             {jobs.data?.items.map((j) => (
               <Link key={j.id} href={`/jobs/${j.id}`} className="flex items-center justify-between gap-2 hover:underline">

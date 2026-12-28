@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { FilterSelect } from "@/components/filter-select";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +17,6 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from "@/components/ui/input";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { useDebounced } from "@/hooks/use-debounced";
@@ -90,7 +90,7 @@ function RatingsDialog({ doc, onClose }: { doc: ProjectDocument; onClose: () => 
               : "Figures read from the file. Tie the document to an equipment line to copy them onto it."}
           </DialogDescription>
         </DialogHeader>
-        {found.isPending && <Skeleton className="h-32" />}
+        {found.isPending && <Loading />}
         {found.isError && <p className="text-sm text-destructive">{errorMessage(found.error)}</p>}
         {found.data && ratings.length === 0 && (
           <p className="py-4 text-sm text-muted-foreground">
@@ -395,7 +395,7 @@ export function ProjectDocuments({ projectId }: { projectId: string }) {
           </div>
           <FilterSelect label="Type" anyLabel="All types" value={type} onChange={setType} options={DOC_TYPES.map((d) => ({ ...d }))} className="w-48" />
         </div>
-        {docs.isPending && <Skeleton className="h-24" />}
+        {docs.isPending && <Loading />}
         {docs.isError && <p className="text-sm text-destructive">{errorMessage(docs.error)}</p>}
         {docs.data?.length === 0 && (
           <p className="py-6 text-center text-sm text-muted-foreground">{type || q ? "No documents match." : "No documents yet."}</p>
@@ -429,7 +429,7 @@ export function EquipmentDocuments({ projectId, equipmentId }: { projectId: stri
         )}
       </CardHeader>
       <CardContent>
-        {docs.isPending && <Skeleton className="h-12" />}
+        {docs.isPending && <Loading />}
         {docs.data?.length === 0 && <p className="text-sm text-muted-foreground">None yet.</p>}
         {docs.data && docs.data.length > 0 && <DocumentTable docs={docs.data} showLine={false} />}
       </CardContent>

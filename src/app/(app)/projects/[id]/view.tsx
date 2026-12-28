@@ -1,5 +1,6 @@
 "use client";
 
+import { Loading } from "@/components/loading";
 import { SuppliersCard } from "@/components/projects/suppliers-card";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ClipboardList, FilePlus, Pencil, Plus, Trash2, UserPlus } from "lucide-react";
@@ -26,7 +27,6 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useDebounced } from "@/hooks/use-debounced";
@@ -177,7 +177,7 @@ function Vendors({ project }: { project: ProjectRead }) {
               {vendors.isPending && (
                 <TableRow>
                   <TableCell colSpan={5}>
-                    <Skeleton className="h-6" />
+                    <Loading />
                   </TableCell>
                 </TableRow>
               )}
@@ -289,7 +289,7 @@ function Members({ project }: { project: ProjectRead }) {
         <CardDescription>Owners manage members; editors change vendors and scores; viewers read.</CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3 text-sm">
-        {members.isPending && <Skeleton className="h-12" />}
+        {members.isPending && <Loading />}
         {members.data?.map((m) => (
           <div key={m.user_id} className="flex items-center justify-between gap-2">
             <div className="min-w-0">
@@ -398,7 +398,7 @@ export default function ProjectPage() {
     },
   });
 
-  if (project.isPending) return <Skeleton className="h-64" />;
+  if (project.isPending) return <Loading />;
   if (project.isError) return <p className="text-sm text-muted-foreground">{errorMessage(project.error)}</p>;
   const p = project.data;
 

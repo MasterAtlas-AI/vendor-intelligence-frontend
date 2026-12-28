@@ -5,6 +5,7 @@ import { Download, FilePlus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { FilterSelect } from "@/components/filter-select";
 import { PageHeader } from "@/components/page-header";
 import { generateReport } from "@/components/reports/report-button";
@@ -12,7 +13,6 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { treeItems, useEquipmentCategories } from "@/hooks/use-taxonomy";
 import { api, download } from "@/lib/api/client";
@@ -162,7 +162,7 @@ export default function ReportsPage() {
             {reports.isPending && (
               <TableRow>
                 <TableCell colSpan={5}>
-                  <Skeleton className="h-6" />
+                  <Loading />
                 </TableCell>
               </TableRow>
             )}

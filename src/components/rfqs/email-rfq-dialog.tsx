@@ -5,12 +5,12 @@ import { Mail, Send } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
@@ -73,7 +73,7 @@ export function EmailRfqDialog({
             Each vendor gets its own e-mail with the RFQ details and requirements; no vendor sees the others. Their replies come to you.
           </DialogDescription>
         </DialogHeader>
-        {preview.isPending && <Skeleton className="h-64" />}
+        {preview.isPending && <Loading />}
         {preview.isError && <p className="text-sm text-destructive">{errorMessage(preview.error)}</p>}
         {p && (
           <div className="grid max-h-[65vh] gap-4 overflow-y-auto pr-1">

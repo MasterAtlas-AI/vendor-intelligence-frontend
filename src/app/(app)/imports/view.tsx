@@ -4,11 +4,11 @@ import { useQuery } from "@tanstack/react-query";
 import { FileSpreadsheet, FileText, Upload } from "lucide-react";
 import Link from "next/link";
 
+import { Loading } from "@/components/loading";
 import { NoAccess, PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api/client";
 import type { CursorPage, JobRead, ProposalPage } from "@/lib/api/types";
@@ -59,7 +59,7 @@ function MyProposals() {
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-2 text-sm">
-        {proposals.isPending && <Skeleton className="h-16" />}
+        {proposals.isPending && <Loading />}
         {proposals.data?.items.length === 0 && <p className="text-muted-foreground">Nothing yet.</p>}
         {proposals.data?.items.map((p) => (
           <div key={p.id} className="flex items-center justify-between gap-2">
@@ -117,7 +117,7 @@ export default function ImportsPage() {
               {jobs.isPending && (
                 <TableRow>
                   <TableCell colSpan={4}>
-                    <Skeleton className="h-6" />
+                    <Loading />
                   </TableCell>
                 </TableRow>
               )}

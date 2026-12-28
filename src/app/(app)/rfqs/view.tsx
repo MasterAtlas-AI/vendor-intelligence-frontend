@@ -6,13 +6,13 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { Loading } from "@/components/loading";
 import { FilterSelect } from "@/components/filter-select";
 import { NewRfqDialog } from "@/components/rfqs/new-rfq-dialog";
 import { PageHeader } from "@/components/page-header";
 import { Pager } from "@/components/pager";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { usePageParam, useQueryParam } from "@/hooks/use-page-param";
 import { api } from "@/lib/api/client";
@@ -87,7 +87,7 @@ export default function RfqsPage() {
             {rfqs.isPending && (
               <TableRow>
                 <TableCell colSpan={6}>
-                  <Skeleton className="h-6" />
+                  <Loading />
                 </TableCell>
               </TableRow>
             )}

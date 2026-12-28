@@ -6,11 +6,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { LoadMore } from "@/components/load-more";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api/client";
 import type { CursorPage, JobAccepted, JobRead } from "@/lib/api/types";
@@ -78,7 +78,7 @@ export default function JobsPage() {
             {jobs.isPending && (
               <TableRow>
                 <TableCell colSpan={5}>
-                  <Skeleton className="h-6" />
+                  <Loading />
                 </TableCell>
               </TableRow>
             )}

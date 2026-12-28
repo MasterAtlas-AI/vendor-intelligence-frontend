@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { FilterSelect } from "@/components/filter-select";
 import { SavedVendorSearches } from "@/components/search/saved-vendor-searches";
 import { NoAccess, PageHeader } from "@/components/page-header";
@@ -17,7 +18,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useCertificationTypes, useEquipmentCategories, useIndustries, useServiceCategories } from "@/hooks/use-taxonomy";
 import { api } from "@/lib/api/client";
@@ -209,7 +209,7 @@ function RecentSearches({ onPick }: { onPick: (entry: SearchHistoryEntry) => voi
         </CardTitle>
       </CardHeader>
       <CardContent className="grid gap-1 text-sm">
-        {history.isPending && <Skeleton className="h-16" />}
+        {history.isPending && <Loading />}
         {history.data?.length === 0 && <p className="text-muted-foreground">Your searches will appear here.</p>}
         {history.data?.map((h) => (
           <div key={h.id} className="group flex items-center gap-2">
@@ -387,7 +387,7 @@ export default function SearchPage() {
             </p>
           )}
 
-          {run.isPending && !result && <Skeleton className="h-40" />}
+          {run.isPending && !result && <Loading />}
           {result?.results.length === 0 && (
             <div className="rounded-lg border border-dashed p-10 text-center text-sm text-muted-foreground">
               No vendors match. Remove a filter above, or try{" "}

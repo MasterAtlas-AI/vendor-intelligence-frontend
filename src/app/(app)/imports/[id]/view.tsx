@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { LoadMore } from "@/components/load-more";
 import { PageHeader } from "@/components/page-header";
 import { ProgressBar } from "@/components/progress-bar";
@@ -14,7 +15,6 @@ import { StatusBadge } from "@/components/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TERMINAL_JOB_STATUSES, useLiveJob } from "@/hooks/use-live-job";
 import { api, download } from "@/lib/api/client";
@@ -87,7 +87,7 @@ function ReportRows({ jobId, finished }: { jobId: string; finished: boolean }) {
               {rows.isPending && (
                 <TableRow>
                   <TableCell colSpan={5}>
-                    <Skeleton className="h-6" />
+                    <Loading />
                   </TableCell>
                 </TableRow>
               )}
@@ -134,7 +134,7 @@ export default function ImportReportPage() {
     }
   }, [finished, queryClient]);
 
-  if (job.isPending) return <Skeleton className="h-64" />;
+  if (job.isPending) return <Loading />;
   if (job.isError) return <p className="text-sm text-muted-foreground">{errorMessage(job.error)}</p>;
   const j = job.data;
   const result = (j.result ?? {}) as Record<string, unknown>;

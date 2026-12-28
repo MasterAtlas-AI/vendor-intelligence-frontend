@@ -9,6 +9,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
+import { Loading } from "@/components/loading";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { FormField } from "@/components/form-field";
 import { LoadMore } from "@/components/load-more";
@@ -26,7 +27,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useDebounced } from "@/hooks/use-debounced";
 import { api } from "@/lib/api/client";
@@ -251,7 +251,7 @@ export default function TenantsPage() {
             {tenants.isPending && (
               <TableRow>
                 <TableCell colSpan={6}>
-                  <Skeleton className="h-6" />
+                  <Loading />
                 </TableCell>
               </TableRow>
             )}

@@ -5,11 +5,11 @@ import { Download, Pencil } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { api, download } from "@/lib/api/client";
 import type { VendorDetail, VendorDocument } from "@/lib/api/types";
@@ -140,7 +140,7 @@ export function VendorDocuments({ vendorId }: { vendorId: string }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-2 text-sm">
-        {docs.isPending && <Skeleton className="h-10" />}
+        {docs.isPending && <Loading />}
         {docs.isError && <p className="text-destructive">{errorMessage(docs.error)}</p>}
         {docs.data?.length === 0 && <p className="text-muted-foreground">None. Documents you import on the Imports page appear here.</p>}
         {docs.data?.map((d) => (

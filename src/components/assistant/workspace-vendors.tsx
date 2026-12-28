@@ -4,6 +4,7 @@ import { CheckCircle2, ExternalLink, XCircle } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { Loading } from "@/components/loading";
 import { StatusBadge } from "@/components/status-badge";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -143,7 +144,7 @@ export function ScorecardTab({
         </Panel>
         <Panel title="Requirement checklist">
           {!v ? (
-            <Skeleton className="h-24" />
+            <Loading />
           ) : checks.length ? (
             <ul className="grid gap-2 text-sm">
               {checks.map((c) => (
@@ -162,7 +163,7 @@ export function ScorecardTab({
       </div>
 
       {!v ? (
-        loading && <Skeleton className="h-40" />
+        loading && <Loading />
       ) : (
         <>
           <div className="grid gap-4 @3xl:grid-cols-2">

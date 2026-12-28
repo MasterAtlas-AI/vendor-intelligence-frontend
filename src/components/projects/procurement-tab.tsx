@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ChevronDown, ChevronRight, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronRight, Loader2, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { Fragment, useState } from "react";
 import { toast } from "sonner";
@@ -437,7 +437,15 @@ export function ProjectProcurement({ projectId, initialQuery = "" }: { projectId
             </span>
           )}
         </div>
-        <div className="rounded-lg border">
+        <div className="relative rounded-lg border" aria-busy={records.isFetching}>
+          {records.isFetching && !records.isPending && (
+            // A search or page change: the rows shown are the previous ones until the new ones arrive.
+            <div className="absolute inset-0 z-10 flex items-start justify-center bg-background/50 pt-16" role="status" aria-label="Loading">
+              <div className="flex items-center gap-2 rounded-full border bg-background px-4 py-2 text-sm shadow-md">
+                <Loader2 className="size-4 animate-spin" /> Loading…
+              </div>
+            </div>
+          )}
           <Table>
             <TableHeader>
               <TableRow>
@@ -456,11 +464,22 @@ export function ProjectProcurement({ projectId, initialQuery = "" }: { projectId
             </TableHeader>
             <TableBody>
               {records.isPending && (
-                <TableRow>
-                  <TableCell colSpan={11}>
-                    <Skeleton className="h-6" />
-                  </TableCell>
-                </TableRow>
+                <>
+                  <TableRow>
+                    <TableCell colSpan={11} className="p-6">
+                      <div role="status" className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                        <Loader2 className="size-5 animate-spin text-primary" /> Loading purchase orders…
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                  {Array.from({ length: 6 }, (_, i) => (
+                    <TableRow key={i}>
+                      <TableCell colSpan={11}>
+                        <Skeleton className="h-5" />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </>
               )}
               {records.isError && (
                 <TableRow>

@@ -5,6 +5,7 @@ import { Check, FileUp, Pencil, Play, Radio, RotateCcw, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { FilterSelect } from "@/components/filter-select";
 import { ProgressBar } from "@/components/progress-bar";
 import { Badge } from "@/components/ui/badge";
@@ -302,7 +303,7 @@ function ParseProgress({ jobId, onDone }: { jobId: string; onDone: (ok: boolean)
   useEffect(() => {
     if (finished) onDone(ok);
   }, [finished, ok, onDone]);
-  if (job.isPending) return <Skeleton className="h-10" />;
+  if (job.isPending) return <Loading />;
   if (job.isError) return <p className="text-sm text-destructive">{errorMessage(job.error)}</p>;
   const j = job.data;
   if (finished && !ok)
@@ -535,7 +536,7 @@ function ReviewStep({ uploadId }: { uploadId: string }) {
             {rows.isPending && (
               <TableRow>
                 <TableCell colSpan={8}>
-                  <Skeleton className="h-6" />
+                  <Loading />
                 </TableCell>
               </TableRow>
             )}
@@ -624,7 +625,7 @@ function ProjectMels({ projectId, onOpen }: { projectId: string; onOpen: (m: Mel
     queryKey: ["project-mels", projectId],
     queryFn: () => api<MelUploadSummary[]>(`/projects/${projectId}/mel`),
   });
-  if (mels.isPending) return <Skeleton className="h-16" />;
+  if (mels.isPending) return <Loading />;
   if (mels.isError) return <p className="text-sm text-destructive">{errorMessage(mels.error)}</p>;
   if (mels.data.length === 0) return null;
   return (

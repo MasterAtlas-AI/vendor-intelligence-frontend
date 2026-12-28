@@ -5,6 +5,7 @@ import { BookOpen, Copy, MoreHorizontal, Plus, Webhook } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { ChoiceList } from "@/components/choice-list";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { FormField } from "@/components/form-field";
@@ -21,7 +22,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api/client";
 import type { WebhookDelivery, WebhookEndpoint, WebhookEndpointWithSecret } from "@/lib/api/types";
@@ -156,7 +156,7 @@ function DeliveriesDialog({ endpoint, onClose }: { endpoint: WebhookEndpoint | n
           <DialogTitle>Recent deliveries</DialogTitle>
           <DialogDescription className="break-all">{endpoint?.url}</DialogDescription>
         </DialogHeader>
-        {deliveries.isPending && <Skeleton className="h-32" />}
+        {deliveries.isPending && <Loading />}
         {deliveries.data?.length === 0 && <p className="text-sm text-muted-foreground">Nothing sent yet. Use “Send test event” to try it.</p>}
         {Boolean(deliveries.data?.length) && (
           <div className="max-h-[60vh] overflow-auto rounded-lg border">
@@ -281,7 +281,7 @@ export default function WebhooksPage() {
               {hooks.isPending && (
                 <TableRow>
                   <TableCell colSpan={5}>
-                    <Skeleton className="h-6" />
+                    <Loading />
                   </TableCell>
                 </TableRow>
               )}

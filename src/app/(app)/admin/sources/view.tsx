@@ -5,10 +5,10 @@ import { Search } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { FilterSelect } from "@/components/filter-select";
 import { NoAccess, PageHeader } from "@/components/page-header";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useDebounced } from "@/hooks/use-debounced";
 import { api } from "@/lib/api/client";
@@ -94,7 +94,7 @@ export default function SourcesPage() {
             {register.isPending && (
               <TableRow>
                 <TableCell colSpan={6}>
-                  <Skeleton className="h-6" />
+                  <Loading />
                 </TableCell>
               </TableRow>
             )}

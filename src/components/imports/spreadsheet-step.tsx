@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { FilterSelect } from "@/components/filter-select";
 import { FormField } from "@/components/form-field";
 import { StatusBadge } from "@/components/status-badge";
@@ -13,7 +14,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api/client";
 import type { AvlStatus, ImportPreview, ImportRequest, JobAccepted, UploadRead } from "@/lib/api/types";
@@ -262,7 +262,7 @@ export function SpreadsheetStep({ upload, onStarted }: { upload: UploadRead; onS
               ))}
             </div>
           )}
-          {preview.isFetching && !preview.data && <Skeleton className="h-40" />}
+          {preview.isFetching && !preview.data && <Loading />}
           {preview.data && (
             <div className={preview.isFetching ? "opacity-60 transition-opacity" : undefined}>
               <Table>

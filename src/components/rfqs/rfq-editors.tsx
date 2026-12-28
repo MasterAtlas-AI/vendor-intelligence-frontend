@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -136,7 +137,7 @@ export function AddVendors({
               </Button>
             )}
           </div>
-          {suggested.isPending && <Skeleton className="h-24" />}
+          {suggested.isPending && <Loading />}
           {suggested.isError && <p className="p-2 text-sm text-destructive">{errorMessage(suggested.error)}</p>}
           {suggested.data && suggestions.length === 0 && (
             <p className="p-2 text-sm text-muted-foreground">

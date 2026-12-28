@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { NoAccess, PageHeader } from "@/components/page-header";
 import { type AiAction, AiChecks, AiFillBar, MAX_AI_SELECTED } from "@/components/quality/ai-fill";
@@ -15,7 +16,6 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useDebounced } from "@/hooks/use-debounced";
 import { api } from "@/lib/api/client";
@@ -129,7 +129,7 @@ export default function DataQualityPage() {
           </>
         }
       />
-      {board.isPending && <Skeleton className="h-64" />}
+      {board.isPending && <Loading />}
       {board.isError && <p className="text-sm text-destructive">{errorMessage(board.error)}</p>}
       {d && (
         <div className="grid gap-4">

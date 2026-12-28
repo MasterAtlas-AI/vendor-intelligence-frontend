@@ -6,13 +6,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { FilterSelect } from "@/components/filter-select";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { VerificationBadge } from "@/components/verification-badge";
@@ -45,7 +45,7 @@ export function ProcurementPanel({ equipmentId }: { equipmentId: string }) {
         <CardDescription>Purchase orders, lead times and delivery performance.</CardDescription>
       </CardHeader>
       <CardContent>
-        {records.isPending && <Skeleton className="h-16" />}
+        {records.isPending && <Loading />}
         {records.isError && <p className="text-sm text-destructive">{errorMessage(records.error)}</p>}
         {records.data?.length === 0 && <p className="text-sm text-muted-foreground">No purchase orders recorded for this equipment.</p>}
         {(records.data?.length ?? 0) > 0 && (
@@ -211,7 +211,7 @@ export function NotesPanel({ equipment }: { equipment: Equipment }) {
       </CardHeader>
       <CardContent className="grid gap-3">
         {adding && <AddNote equipment={equipment} onDone={() => setAdding(false)} />}
-        {notes.isPending && <Skeleton className="h-16" />}
+        {notes.isPending && <Loading />}
         {notes.isError && <p className="text-sm text-destructive">{errorMessage(notes.error)}</p>}
         {notes.data?.length === 0 && !adding && <p className="text-sm text-muted-foreground">No notes yet. Share what the team learned about this equipment.</p>}
         {notes.data?.map((n) => (

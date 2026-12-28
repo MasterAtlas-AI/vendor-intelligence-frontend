@@ -46,6 +46,160 @@
         }
       }
     },
+    "/api/v1/auth/app/login": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "App Login",
+        "description": "An app's user signs in; they must belong to the app's organization.",
+        "operationId": "app_login_api_v1_auth_app_login_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppTokenResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/app/refresh": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "App Refresh",
+        "description": "A new access token (and a rotated refresh token) for an app's signed-in user.",
+        "operationId": "app_refresh_api_v1_auth_app_refresh_post",
+        "parameters": [
+          {
+            "name": "X-API-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppRefreshRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AppTokenResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/app/logout": {
+      "post": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "App Logout",
+        "operationId": "app_logout_api_v1_auth_app_logout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AppRefreshRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/refresh": {
       "post": {
         "tags": [
@@ -137,11 +291,126 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
           "204": {
             "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/acting-user": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Acting User",
+        "description": "For an app calling with an API key on behalf of its user (X-On-Behalf-Of): whether that person may see\ncommercial values, so the app can hide amount columns the server leaves empty for them.",
+        "operationId": "acting_user_api_v1_auth_acting_user_get",
+        "parameters": [
+          {
+            "name": "authorization",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Authorization"
+            }
+          },
+          {
+            "name": "x-api-key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Api-Key"
+            }
+          },
+          {
+            "name": "x-act-as-tenant",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActingUser"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -211,6 +480,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -372,6 +657,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -560,6 +861,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -639,6 +956,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -742,6 +1075,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -831,6 +1180,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -934,6 +1299,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -1026,6 +1407,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -1108,6 +1505,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -1187,6 +1600,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -1341,6 +1770,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -1422,6 +1867,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -1525,6 +1986,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -1614,6 +2091,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -1717,6 +2210,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -1808,6 +2317,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -1901,6 +2426,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "requestBody": {
@@ -1993,6 +2534,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -2077,6 +2634,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -2180,6 +2753,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "requestBody": {
@@ -2280,6 +2869,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -2354,6 +2959,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -2441,6 +3062,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -2524,6 +3161,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -2627,6 +3280,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -2740,6 +3409,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -2945,6 +3630,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -3175,6 +3876,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -3318,6 +4035,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -3410,6 +4143,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -3501,6 +4250,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -3595,6 +4360,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -3688,6 +4469,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "requestBody": {
@@ -3780,6 +4577,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -3864,6 +4677,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -3957,6 +4786,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -4043,6 +4888,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -4128,6 +4989,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -4224,6 +5101,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -4515,6 +5408,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -4606,6 +5515,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -4699,6 +5624,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -4807,6 +5748,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -4892,6 +5849,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -4992,6 +5965,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -5112,6 +6101,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -5194,6 +6199,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -5337,6 +6358,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -5485,6 +6522,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -5579,6 +6632,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -5750,6 +6819,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -5843,6 +6928,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -5934,6 +7035,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -6035,6 +7152,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -6119,6 +7252,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -6243,6 +7392,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -6341,6 +7506,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -6519,6 +7700,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -6599,6 +7796,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -6702,6 +7915,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -6804,6 +8033,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "requestBody": {
@@ -6905,6 +8150,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -7019,6 +8280,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "requestBody": {
@@ -7111,6 +8388,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -7214,6 +8507,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "requestBody": {
@@ -7315,6 +8624,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -7453,6 +8778,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -7535,6 +8876,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -7638,6 +8995,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -7720,6 +9093,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -7830,6 +9219,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -7978,6 +9383,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -8070,6 +9491,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -8145,6 +9582,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -8256,6 +9709,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "requestBody": {
@@ -8349,6 +9818,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -8432,6 +9917,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -8514,6 +10015,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -8624,6 +10141,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -8744,6 +10277,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -8882,6 +10431,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -8990,6 +10555,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -9117,6 +10698,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "requestBody": {
@@ -9243,6 +10840,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "requestBody": {
@@ -9352,6 +10965,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -9470,6 +11099,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "requestBody": {
@@ -9562,6 +11207,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -9663,6 +11324,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "requestBody": {
@@ -9756,6 +11433,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "requestBody": {
@@ -9848,6 +11541,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -9953,6 +11662,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -10049,6 +11774,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -10135,6 +11876,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -10245,6 +12002,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -10328,6 +12101,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -10431,6 +12220,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -10521,6 +12326,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -10623,6 +12444,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -10729,6 +12566,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -10844,6 +12697,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -10929,6 +12798,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -11023,6 +12908,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -11140,6 +13041,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "requestBody": {
@@ -11254,6 +13171,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -11339,6 +13272,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -11436,6 +13385,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -11519,6 +13484,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -11621,6 +13602,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -11748,6 +13745,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -11832,6 +13845,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -11935,6 +13964,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -12025,6 +14070,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -12126,6 +14187,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -12201,6 +14278,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -12295,6 +14388,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "requestBody": {
@@ -12386,6 +14495,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -12489,6 +14614,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -12578,6 +14719,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -12680,6 +14837,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -12766,6 +14939,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -12851,6 +15040,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -12953,6 +15158,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -13049,6 +15270,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -13169,6 +15406,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -13262,6 +15515,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "requestBody": {
@@ -13354,6 +15623,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -13499,6 +15784,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -13582,6 +15883,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -13753,6 +16070,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -13932,6 +16265,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -14023,6 +16372,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -14123,6 +16488,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -14277,6 +16658,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -14360,6 +16757,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -14463,6 +16876,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -14548,6 +16977,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -14646,6 +17091,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -14727,6 +17188,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -14811,6 +17288,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -14914,6 +17407,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -15006,6 +17515,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -15089,6 +17614,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -15192,6 +17733,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -15267,6 +17824,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -15439,6 +18012,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -15521,6 +18110,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -15612,6 +18217,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -15718,6 +18339,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -15819,6 +18456,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -15944,6 +18597,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -16059,6 +18728,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -16167,6 +18852,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -16286,6 +18987,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -16435,6 +19152,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -16518,6 +19251,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -16600,6 +19349,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -16704,6 +19469,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -16784,6 +19565,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -16878,6 +19675,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "requestBody": {
@@ -16970,6 +19783,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -17104,6 +19933,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -17188,6 +20033,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -17291,6 +20152,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -17380,6 +20257,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -17483,6 +20376,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "requestBody": {
@@ -17584,6 +20493,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -17687,6 +20612,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "requestBody": {
@@ -17788,6 +20729,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -17892,6 +20849,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "requestBody": {
@@ -17995,6 +20968,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -18085,6 +21074,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -18189,6 +21194,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -18282,6 +21303,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -18400,6 +21437,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "requestBody": {
@@ -18514,6 +21567,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -18589,6 +21658,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -18692,6 +21777,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -18788,6 +21889,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -18881,6 +21998,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -18968,6 +22101,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -19064,6 +22213,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -19145,6 +22310,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -19230,6 +22411,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -19333,6 +22530,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "requestBody": {
@@ -19433,6 +22646,22 @@
               ],
               "title": "X-Act-As-Tenant"
             }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
+            }
           }
         ],
         "responses": {
@@ -19517,6 +22746,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -19610,6 +22855,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -19714,6 +22975,22 @@
                 }
               ],
               "title": "X-Act-As-Tenant"
+            }
+          },
+          {
+            "name": "x-on-behalf-of",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-On-Behalf-Of"
             }
           }
         ],
@@ -19827,6 +23104,36 @@
           "password"
         ],
         "title": "AcceptInviteRequest"
+      },
+      "ActingUser": {
+        "properties": {
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "known": {
+            "type": "boolean",
+            "title": "Known"
+          },
+          "commercial": {
+            "type": "boolean",
+            "title": "Commercial"
+          }
+        },
+        "type": "object",
+        "required": [
+          "email",
+          "known",
+          "commercial"
+        ],
+        "title": "ActingUser"
       },
       "ActorType": {
         "type": "string",
@@ -20379,6 +23686,55 @@
         "type": "object",
         "title": "ApiKeyUpdate",
         "description": "Changes to an existing key; the secret stays the same. Only the fields sent change; `expires_at: null`\nremoves the expiry."
+      },
+      "AppRefreshRequest": {
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "maxLength": 512,
+            "minLength": 1,
+            "title": "Refresh Token"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "refresh_token"
+        ],
+        "title": "AppRefreshRequest"
+      },
+      "AppTokenResponse": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "token_type": {
+            "type": "string",
+            "title": "Token Type",
+            "default": "Bearer"
+          },
+          "expires_in": {
+            "type": "integer",
+            "title": "Expires In"
+          },
+          "user": {
+            "$ref": "#/components/schemas/CurrentUser"
+          },
+          "refresh_token": {
+            "type": "string",
+            "title": "Refresh Token"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "expires_in",
+          "user",
+          "refresh_token"
+        ],
+        "title": "AppTokenResponse",
+        "description": "Sign-in through an app that calls with its API key (SPE-Valvesheet): the refresh token comes in the body, since\nthe app runs on another site and cannot use this server's refresh cookie."
       },
       "ApprovalAction": {
         "type": "string",
@@ -23905,6 +27261,28 @@
             ],
             "title": "Category Name"
           },
+          "service_category_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Category Code"
+          },
+          "service_category_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Category Name"
+          },
           "attributes": {
             "additionalProperties": true,
             "type": "object",
@@ -26208,6 +29586,28 @@
               }
             ],
             "title": "Category Name"
+          },
+          "service_category_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Category Code"
+          },
+          "service_category_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Service Category Name"
           },
           "attributes": {
             "additionalProperties": true,

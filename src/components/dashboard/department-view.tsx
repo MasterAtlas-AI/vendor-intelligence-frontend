@@ -5,10 +5,10 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { Loading } from "@/components/loading";
 import { type HistoryPanel, HistoryPanels } from "@/components/analytics/history-panels";
 import { FilterSelect } from "@/components/filter-select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api/client";
 import type { OrganizationAnalytics } from "@/lib/api/types";
 import { P, useCan } from "@/lib/auth/permissions";
@@ -91,7 +91,7 @@ export function DepartmentView() {
       </div>
       {canAnalytics && canHistory && (
         <>
-          {data.isPending && <Skeleton className="h-40" />}
+          {data.isPending && <Loading />}
           {data.data && <HistoryPanels h={data.data.history} panels={view.panels} />}
         </>
       )}

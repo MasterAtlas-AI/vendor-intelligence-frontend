@@ -4,10 +4,10 @@ import { useQuery } from "@tanstack/react-query";
 import { Building2, Sparkles } from "lucide-react";
 import Link from "next/link";
 
+import { Loading } from "@/components/loading";
 import { NoAccess, PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api/client";
 import type { CursorPage, JobRead } from "@/lib/api/types";
@@ -73,7 +73,7 @@ export default function DiscoveryRunsPage() {
             {jobs.isPending && (
               <TableRow>
                 <TableCell colSpan={6}>
-                  <Skeleton className="h-6" />
+                  <Loading />
                 </TableCell>
               </TableRow>
             )}

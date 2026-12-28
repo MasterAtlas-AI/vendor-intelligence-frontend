@@ -1,3 +1,4 @@
+import { Loader2 } from "lucide-react";
 import Link from "next/link";
 
 import { StatusBadge } from "@/components/status-badge";
@@ -50,11 +51,22 @@ export function VendorTable({
         </TableHeader>
         <TableBody>
           {loading && (
-            <TableRow>
-              <TableCell colSpan={cols}>
-                <Skeleton className="h-6" />
-              </TableCell>
-            </TableRow>
+            <>
+              <TableRow>
+                <TableCell colSpan={cols} className="p-6">
+                  <div role="status" className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                    <Loader2 className="size-5 animate-spin text-primary" /> Loading vendors…
+                  </div>
+                </TableCell>
+              </TableRow>
+              {Array.from({ length: 8 }, (_, i) => (
+                <TableRow key={i}>
+                  <TableCell colSpan={cols}>
+                    <Skeleton className="h-5" />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </>
           )}
           {!loading && rows.length === 0 && (
             <TableRow>

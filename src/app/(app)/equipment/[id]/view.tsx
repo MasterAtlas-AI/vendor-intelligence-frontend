@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { EditEquipmentDialog } from "@/components/equipment/edit-equipment-dialog";
 import { NotesPanel, ProcurementPanel } from "@/components/equipment/equipment-history-panels";
@@ -16,7 +17,6 @@ import { NoAccess, PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { VerificationBadge } from "@/components/verification-badge";
 import { EquipmentDocuments } from "@/components/projects/documents-tab";
@@ -93,7 +93,7 @@ export default function EquipmentProfilePage() {
     return (
       <>
         {back}
-        <Skeleton className="h-64" />
+        <Loading />
       </>
     );
   if (equipment.isError)

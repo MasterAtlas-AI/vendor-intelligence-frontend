@@ -3,12 +3,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { Loading } from "@/components/loading";
 import { BarList, StatTile } from "@/components/analytics/bar-list";
 import { FilterSelect } from "@/components/filter-select";
 import { NoAccess, PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api/client";
 import type { PlatformAnalytics } from "@/lib/api/types";
@@ -48,7 +48,7 @@ export default function PlatformAnalyticsPage() {
         description="Knowledge-base coverage, the AI discovery funnel, approval turnaround and usage by organization."
         actions={<FilterSelect label="Period" anyLabel="Last 30 days" value={days} onChange={setDays} options={PERIODS} className="w-40" />}
       />
-      {data.isPending && <Skeleton className="h-64" />}
+      {data.isPending && <Loading />}
       {data.isError && <p className="text-sm text-destructive">{errorMessage(data.error)}</p>}
       {d && kb && funnel && (
         <div className="grid gap-4">

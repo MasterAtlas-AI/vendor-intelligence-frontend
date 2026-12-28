@@ -5,6 +5,7 @@ import { Eye, X } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect, useRef } from "react";
 
+import { Loading } from "@/components/loading";
 import { AppSidebar } from "@/components/app-sidebar";
 import { TenantInUrl } from "@/components/tenant-in-url";
 import { Button } from "@/components/ui/button";
@@ -19,8 +20,8 @@ export function ShellSkeleton() {
     <div className="flex min-h-svh items-center justify-center p-8">
       <div className="grid w-full max-w-md gap-3">
         <Skeleton className="h-8 w-1/2" />
-        <Skeleton className="h-24" />
-        <Skeleton className="h-24" />
+        <Loading />
+        <Loading />
       </div>
     </div>
   );

@@ -7,6 +7,7 @@ import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { CodePicker } from "@/components/code-picker";
 import { COMPARE_MAX, EquipmentCompare } from "@/components/equipment/equipment-compare";
 import { attributeLabel, attributeSummary, defsForCategory, downloadText, equipmentCsv, projectLabel, useAttributeDefs, useCategoryOptions, useProjects } from "@/components/equipment/shared";
@@ -19,7 +20,6 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { VerificationBadge } from "@/components/verification-badge";
 import { useDebounced } from "@/hooks/use-debounced";
@@ -607,7 +607,7 @@ export function EquipmentSearch() {
             {results.isPending && (
               <TableRow>
                 <TableCell colSpan={7}>
-                  <Skeleton className="h-6" />
+                  <Loading />
                 </TableCell>
               </TableRow>
             )}

@@ -21,6 +21,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/auth/app/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * App Login
+         * @description An app's user signs in; they must belong to the app's organization.
+         */
+        post: operations["app_login_api_v1_auth_app_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/app/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * App Refresh
+         * @description A new access token (and a rotated refresh token) for an app's signed-in user.
+         */
+        post: operations["app_refresh_api_v1_auth_app_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/app/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** App Logout */
+        post: operations["app_logout_api_v1_auth_app_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/refresh": {
         parameters: {
             query?: never;
@@ -66,6 +123,27 @@ export interface paths {
         put?: never;
         /** Logout All */
         post: operations["logout_all_api_v1_auth_logout_all_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/acting-user": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Acting User
+         * @description For an app calling with an API key on behalf of its user (X-On-Behalf-Of): whether that person may see
+         *     commercial values, so the app can hide amount columns the server leaves empty for them.
+         */
+        get: operations["acting_user_api_v1_auth_acting_user_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2999,6 +3077,15 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** ActingUser */
+        ActingUser: {
+            /** Email */
+            email: string | null;
+            /** Known */
+            known: boolean;
+            /** Commercial */
+            commercial: boolean;
+        };
         /**
          * ActorType
          * @enum {string}
@@ -3189,6 +3276,30 @@ export interface components {
             ip_allowlist?: string[] | null;
             /** Rate Limit Per Minute */
             rate_limit_per_minute?: number | null;
+        };
+        /** AppRefreshRequest */
+        AppRefreshRequest: {
+            /** Refresh Token */
+            refresh_token: string;
+        };
+        /**
+         * AppTokenResponse
+         * @description Sign-in through an app that calls with its API key (SPE-Valvesheet): the refresh token comes in the body, since
+         *     the app runs on another site and cannot use this server's refresh cookie.
+         */
+        AppTokenResponse: {
+            /** Access Token */
+            access_token: string;
+            /**
+             * Token Type
+             * @default Bearer
+             */
+            token_type: string;
+            /** Expires In */
+            expires_in: number;
+            user: components["schemas"]["CurrentUser"];
+            /** Refresh Token */
+            refresh_token: string;
         };
         /**
          * ApprovalAction
@@ -4490,6 +4601,10 @@ export interface components {
             category_code: string | null;
             /** Category Name */
             category_name: string | null;
+            /** Service Category Code */
+            service_category_code?: string | null;
+            /** Service Category Name */
+            service_category_name?: string | null;
             /** Attributes */
             attributes: {
                 [key: string]: unknown;
@@ -5256,6 +5371,10 @@ export interface components {
             category_code: string | null;
             /** Category Name */
             category_name: string | null;
+            /** Service Category Code */
+            service_category_code?: string | null;
+            /** Service Category Name */
+            service_category_name?: string | null;
             /** Attributes */
             attributes: {
                 [key: string]: unknown;
@@ -8282,6 +8401,107 @@ export interface operations {
             };
         };
     };
+    app_login_api_v1_auth_app_login_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppTokenResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    app_refresh_api_v1_auth_app_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-API-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppRefreshRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppTokenResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    app_logout_api_v1_auth_app_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppRefreshRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     refresh_api_v1_auth_refresh_post: {
         parameters: {
             query?: never;
@@ -8327,6 +8547,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -8351,6 +8572,40 @@ export interface operations {
             };
         };
     };
+    acting_user_api_v1_auth_acting_user_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                authorization?: string | null;
+                "x-api-key"?: string | null;
+                "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActingUser"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     me_api_v1_auth_me_get: {
         parameters: {
             query?: never;
@@ -8358,6 +8613,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -8457,6 +8713,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -8530,6 +8787,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -8563,6 +8821,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -8600,6 +8859,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 tenant_id: string;
@@ -8635,6 +8895,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 tenant_id: string;
@@ -8674,6 +8935,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 tenant_id: string;
@@ -8709,6 +8971,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 tenant_id: string;
@@ -8744,6 +9007,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -8777,6 +9041,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -8819,6 +9084,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -8852,6 +9118,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -8889,6 +9156,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 user_id: string;
@@ -8924,6 +9192,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 user_id: string;
@@ -8963,6 +9232,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 user_id: string;
@@ -8998,6 +9268,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 user_id: string;
@@ -9033,6 +9304,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 user_id: string;
@@ -9072,6 +9344,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -9105,6 +9378,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -9142,6 +9416,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 role_id: string;
@@ -9175,6 +9450,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 role_id: string;
@@ -9214,6 +9490,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -9247,6 +9524,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -9280,6 +9558,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -9320,6 +9599,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 key_id: string;
@@ -9353,6 +9633,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 key_id: string;
@@ -9401,6 +9682,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -9444,6 +9726,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -9482,6 +9765,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -9515,6 +9799,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 job_id: string;
@@ -9550,6 +9835,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 job_id: string;
@@ -9585,6 +9871,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 job_id: string;
@@ -9619,6 +9906,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -9656,6 +9944,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -9689,6 +9978,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -9726,6 +10016,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -9759,6 +10050,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -9792,6 +10084,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -9825,6 +10118,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 category_id: string;
@@ -9884,6 +10178,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -9917,6 +10212,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 vendor_id: string;
@@ -9952,6 +10248,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 vendor_id: string;
@@ -9987,6 +10284,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 vendor_id: string;
@@ -10021,6 +10319,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 vendor_id: string;
@@ -10060,6 +10359,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 vendor_id: string;
@@ -10097,6 +10397,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -10130,6 +10431,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -10172,6 +10474,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -10209,6 +10512,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 project_id: string;
@@ -10244,6 +10548,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 project_id: string;
@@ -10289,6 +10594,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -10322,6 +10628,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 document_id: string;
@@ -10357,6 +10664,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 document_id: string;
@@ -10390,6 +10698,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 document_id: string;
@@ -10429,6 +10738,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 document_id: string;
@@ -10466,6 +10776,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -10501,6 +10812,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -10542,6 +10854,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -10575,6 +10888,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -10612,6 +10926,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 proposal_id: string;
@@ -10647,6 +10962,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 proposal_id: string;
@@ -10687,6 +11003,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 proposal_id: string;
@@ -10726,6 +11043,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 proposal_id: string;
@@ -10766,6 +11084,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -10803,6 +11122,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 proposal_id: string;
@@ -10842,6 +11162,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 proposal_id: string;
@@ -10885,6 +11206,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -10918,6 +11240,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -10955,6 +11278,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 upload_id: string;
@@ -10990,6 +11314,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -11028,6 +11353,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -11069,6 +11395,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 job_id: string;
@@ -11104,6 +11431,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 job_id: string;
@@ -11137,6 +11465,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -11175,6 +11504,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -11212,6 +11542,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -11245,6 +11576,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -11278,6 +11610,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -11316,6 +11649,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -11356,6 +11690,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -11393,6 +11728,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 job_id: string;
@@ -11429,6 +11765,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 vendor_id: string;
@@ -11469,6 +11806,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 vendor_id: string;
@@ -11509,6 +11847,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 vendor_id: string;
@@ -11548,6 +11887,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 vendor_id: string;
@@ -11588,6 +11928,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -11625,6 +11966,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -11659,6 +12001,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -11696,6 +12039,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -11733,6 +12077,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -11772,6 +12117,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -11805,6 +12151,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 entry_id: string;
@@ -11840,6 +12187,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -11875,6 +12223,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -11908,6 +12257,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -11945,6 +12295,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 project_id: string;
@@ -11980,6 +12331,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 project_id: string;
@@ -12019,6 +12371,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 project_id: string;
@@ -12054,6 +12407,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 project_id: string;
@@ -12094,6 +12448,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 project_id: string;
@@ -12128,6 +12483,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 project_id: string;
@@ -12163,6 +12519,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 project_id: string;
@@ -12202,6 +12559,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 project_id: string;
@@ -12236,6 +12594,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 project_id: string;
@@ -12276,6 +12635,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 vendor_id: string;
@@ -12313,6 +12673,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -12346,6 +12707,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -12383,6 +12745,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 template_id: string;
@@ -12425,6 +12788,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -12458,6 +12822,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -12495,6 +12860,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 scorecard_id: string;
@@ -12530,6 +12896,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 scorecard_id: string;
@@ -12563,6 +12930,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 scorecard_id: string;
@@ -12602,6 +12970,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -12639,6 +13008,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -12676,6 +13046,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -12713,6 +13084,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 equipment_id: string;
@@ -12748,6 +13120,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 equipment_id: string;
@@ -12781,6 +13154,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 equipment_id: string;
@@ -12820,6 +13194,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 equipment_id: string;
@@ -12853,6 +13228,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 project_id: string;
@@ -12888,6 +13264,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 project_id: string;
@@ -12927,6 +13304,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 upload_id: string;
@@ -12968,6 +13346,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 upload_id: string;
@@ -13003,6 +13382,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 row_id: string;
@@ -13042,6 +13422,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -13083,6 +13464,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -13116,6 +13498,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -13160,6 +13543,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -13201,6 +13585,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -13234,6 +13619,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 record_id: string;
@@ -13273,6 +13659,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 record_id: string;
@@ -13311,6 +13698,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -13344,6 +13732,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -13381,6 +13770,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 note_id: string;
@@ -13414,6 +13804,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 project_id: string;
@@ -13449,6 +13840,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 vendor_id: string;
@@ -13484,6 +13876,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -13517,6 +13910,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -13554,6 +13948,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 attribute_id: string;
@@ -13589,6 +13984,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -13622,6 +14018,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -13659,6 +14056,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 search_id: string;
@@ -13692,6 +14090,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -13733,6 +14132,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -13766,6 +14166,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -13799,6 +14200,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 code: string;
@@ -13836,6 +14238,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 equipment_id: string;
@@ -13873,6 +14276,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -13914,6 +14318,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -13949,6 +14354,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 conversation_id: string;
@@ -13986,6 +14392,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 conversation_id: string;
@@ -14021,6 +14428,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 conversation_id: string;
@@ -14068,6 +14476,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -14101,6 +14510,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -14134,6 +14544,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -14173,6 +14584,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -14206,6 +14618,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -14243,6 +14656,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -14280,6 +14694,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -14320,6 +14735,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -14353,6 +14769,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -14390,6 +14807,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 rfq_id: string;
@@ -14425,6 +14843,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 rfq_id: string;
@@ -14464,6 +14883,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 rfq_id: string;
@@ -14503,6 +14923,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 rfq_id: string;
@@ -14542,6 +14963,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 rfq_id: string;
@@ -14581,6 +15003,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 rfq_id: string;
@@ -14620,6 +15043,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 rfq_id: string;
@@ -14659,6 +15083,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 rfq_id: string;
@@ -14694,6 +15119,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 rfq_id: string;
@@ -14733,6 +15159,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 rfq_id: string;
@@ -14768,6 +15195,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 rfq_id: string;
@@ -14807,6 +15235,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 rfq_id: string;
@@ -14841,6 +15270,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 rfq_id: string;
@@ -14883,6 +15313,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -14916,6 +15347,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -14953,6 +15385,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 report_id: string;
@@ -14988,6 +15421,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 report_id: string;
@@ -15023,6 +15457,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -15058,6 +15493,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -15091,6 +15527,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -15124,6 +15561,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path?: never;
             cookie?: never;
@@ -15161,6 +15599,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 endpoint_id: string;
@@ -15194,6 +15633,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 endpoint_id: string;
@@ -15233,6 +15673,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 endpoint_id: string;
@@ -15268,6 +15709,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 endpoint_id: string;
@@ -15305,6 +15747,7 @@ export interface operations {
                 authorization?: string | null;
                 "x-api-key"?: string | null;
                 "x-act-as-tenant"?: string | null;
+                "x-on-behalf-of"?: string | null;
             };
             path: {
                 endpoint_id: string;

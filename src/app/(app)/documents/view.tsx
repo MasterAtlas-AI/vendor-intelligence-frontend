@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { FilterSelect } from "@/components/filter-select";
 import { NoAccess, PageHeader } from "@/components/page-header";
 import { Pager } from "@/components/pager";
@@ -16,7 +17,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useDebounced } from "@/hooks/use-debounced";
 import { usePageParam, useQueryParam } from "@/hooks/use-page-param";
 import { api, download } from "@/lib/api/client";
@@ -109,7 +109,7 @@ export default function DocumentsPage() {
           Type at least two characters. All the words must appear (in any form: &ldquo;failed&rdquo; finds &ldquo;failure&rdquo;); put a phrase in quotes.
         </p>
       )}
-      {qParam.length >= 2 && results.isPending && <Skeleton className="h-40" />}
+      {qParam.length >= 2 && results.isPending && <Loading />}
       {results.isError && <p className="text-sm text-destructive">{errorMessage(results.error)}</p>}
       {data && data.items.length === 0 && (
         <p className="py-10 text-center text-sm text-muted-foreground">No document mentions &ldquo;{qParam}&rdquo;.</p>

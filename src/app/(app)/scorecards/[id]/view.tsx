@@ -7,13 +7,13 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Loading } from "@/components/loading";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError, api } from "@/lib/api/client";
@@ -80,7 +80,7 @@ export default function ScorecardPage() {
     },
   });
 
-  if (card.isPending || !draft) return <Skeleton className="h-64" />;
+  if (card.isPending || !draft) return <Loading />;
   if (card.isError) return <p className="text-sm text-muted-foreground">{errorMessage(card.error)}</p>;
   const c = card.data;
   const editable = canScore && c.status === "draft";

@@ -4,9 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 
+import { Loading } from "@/components/loading";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api/client";
 import type { components } from "@/lib/api/schema";
 import { errorMessage } from "@/lib/validation";
@@ -47,7 +47,7 @@ export function SapCodesPanel({ equipmentId }: { equipmentId: string }) {
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3">
-        {codes.isPending && <Skeleton className="h-32" />}
+        {codes.isPending && <Loading />}
         {codes.isError && <p className="text-sm text-destructive">{errorMessage(codes.error)}</p>}
         {data && shown.length > 0 && (
           <div className="overflow-x-auto rounded-lg border">
